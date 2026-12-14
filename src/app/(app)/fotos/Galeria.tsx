@@ -1,0 +1,59 @@
+"use client";
+
+import { useRef, useState, useTransition } from "react";
+import { Trash2, X } from "lucide-react";
+import type { Photo } from "@/db/schema";
+import { borrarFoto } from "./actions";
+
+export default function Galeria({ fotos, fechas }: { fotos: Photo[]; fechas: Record<number, string> }) {
+  const dialogo = useRef<HTMLDialogElement>(null);
+  const [actual, setActual] = useState<Photo | null>(null);
+  const [pending, start] = useTransition();
+
+  function abrir(f: Photo) {
+    setActual(f);
+    dialogo.current?.showModal();
+  }
+
+  return (
+    <>
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        {fotos.map((f) => (
+          <li key={f.id}>
+            <button type="button" onClick={() => abrir(f)} className="block w-full cursor-pointer border-2 border-vino-borde bg-marfil p-1.5 pb-2 text-left hover:bg-vino-suave">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={f.url} alt={f.caption ?? "Foto de Luci y Rubén"} loading="lazy" className="aspect-square w-full object-cover" />
+              {f.caption && <span className="mt-1.5 line-clamp-2 block font-carta text-sm leading-snug">{f.caption}</span>}
+              {fechas[f.id] && <span className="block text-[11px] text-tinta-suave">{fechas[f.id]}</span>}
+            </button>
+          </li>
+        ))}
+      </ul>
+
+      <dialog ref={dialogo} onClose={() => setActual(null)}
+        className="m-auto max-h-[92dvh] w-[min(92vw,900px)] border-2 border-vino-borde bg-marfil p-0 backdrop:bg-tinta/80">
+        {actual && (
+          <div className="flex max-h-[92dvh] flex-col">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={actual.url} alt={actual.caption ?? "Foto"} className="min-h-0 w-full flex-1 bg-tinta object-contain" />
+            <div className="flex items-start justify-between gap-3 border-t-2 border-vino-borde p-3">
+              <div className="min-w-0">
+                {actual.caption && <p className="font-carta">{actual.caption}</p>}
+                {fechas[actual.id] && <p className="text-xs text-tinta-suave">{fechas[actual.id]}</p>}
+              </div>
+              <div className="flex shrink-0 gap-2">
+                <button type="button" aria-label="Eliminar foto" disabled={pending} className="btn-claro px-3"
+                  onClick={() => { if (confirm("¿Eliminar esta foto para siempre?")) start(async () => { await borrarFoto(actual.id); dialogo.current?.close(); }); }}>
+                  <Trash2 className="size-4" aria-hidden />
+                </button>
+                <button type="button" aria-label="Cerrar" className="btn px-3" onClick={() => dialogo.current?.close()}>
+                  <X className="size-4" aria-hidden />
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+      </dialog>
+    </>
+  );
+}
