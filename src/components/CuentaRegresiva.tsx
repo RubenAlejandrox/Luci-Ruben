@@ -23,10 +23,10 @@ export default function CuentaRegresiva({ hasta }: { hasta: string }) {
 
   const p = partes(ahora === null ? 0 : objetivo - ahora);
   return (
-    <div className="grid grid-cols-4 gap-2" aria-live="off">
+    <div className="grid grid-cols-4 gap-[clamp(0.25rem,1vw,0.5rem)]" aria-live="off">
       {Object.entries(p).map(([k, v]) => (
-        <div key={k} className="border-2 border-vino-borde bg-crema-tinte py-3 text-center">
-          <div className="text-3xl font-extrabold tabular-nums text-vino sm:text-4xl">
+        <div key={k} className="min-w-0 border-2 border-vino-borde bg-crema-tinte px-0.5 py-[clamp(0.35rem,1.4vw,0.75rem)] text-center">
+          <div className="text-[clamp(1.15rem,6.2vw,2.25rem)] font-extrabold tabular-nums leading-none text-vino">
             {ahora === null ? "–" : String(v).padStart(k === "días" ? 1 : 2, "0")}
           </div>
           <div className="text-[11px] font-bold uppercase tracking-wider text-tinta-suave">{k}</div>

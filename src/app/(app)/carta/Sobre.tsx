@@ -19,7 +19,7 @@ export default function Sobre({ id, texto, abierta }: { id: number | null; texto
 
   if (abierto) {
     return (
-      <article className="tarjeta carta-aparece px-6 py-8 sm:px-10 sm:py-12">
+      <article className="tarjeta carta-aparece px-5 py-8 sm:px-10 sm:py-12">
         <TextoCarta texto={texto} />
       </article>
     );
@@ -42,8 +42,8 @@ export default function Sobre({ id, texto, abierta }: { id: number | null; texto
           <Heart className="size-8 fill-current" aria-hidden />
         </span>
       </button>
-      <p className="mt-5 text-center font-carta text-lg text-vino">Para Luci</p>
-      <p className="text-sm text-tinta-suave">Toca el sobre para abrirlo</p>
+      <p className="mt-5 text-center font-carta text-lg font-bold text-vino">Para Luci</p>
+      <p className="text-sm font-bold text-tinta-suave">Toca el sobre para abrirlo</p>
     </div>
   );
 }

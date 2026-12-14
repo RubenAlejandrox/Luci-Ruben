@@ -12,42 +12,80 @@
   --color-vino-borde: #5E1929;
   --color-vino-hover: #521322;
   --color-vino-suave: #F5E6EA;
+  --color-rosa: #C98A97;
 
   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-carta: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
 }
 
+html, body {
+  overflow-x: clip;
+}
+
 body {
   background-color: #F6EFE6;
-  background-image: url("/corazones.svg");
-  background-size: 150px 150px;
   color: var(--color-tinta);
   font-family: var(--font-sans);
+  font-weight: 700;
   line-height: 1.5;
+  isolation: isolate;
+}
+
+/* Corazones del fondo: se desplazan solos en todo el sitio. */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: url("/corazones.svg");
+  background-repeat: repeat;
+}
+
+body::before {
+  background-size: 150px 150px;
+  animation: corazones-flotar 42s linear infinite;
+}
+
+body::after {
+  background-size: 190px 190px;
+  opacity: 0.5;
+  animation: corazones-flotar-lento 68s linear infinite;
+}
+
+@keyframes corazones-flotar {
+  from { background-position: 0 0; }
+  to { background-position: 150px -150px; }
+}
+
+@keyframes corazones-flotar-lento {
+  from { background-position: 0 0; }
+  to { background-position: -190px -190px; }
 }
 
 /* Componentes flat 2D: bordes sólidos, sin sombras ni degradados */
 @layer components {
   .tarjeta {
-    @apply border-2 border-vino-borde bg-marfil p-5 sm:p-6;
+    @apply min-w-0 border-2 border-vino-borde bg-marfil p-4 sm:p-6;
   }
   .btn {
-    @apply inline-flex items-center justify-center gap-2 border-2 border-vino-borde bg-vino px-4 py-2.5 text-sm font-bold text-marfil hover:bg-vino-hover disabled:opacity-60 cursor-pointer;
+    @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border-2 border-vino-borde bg-vino px-4 py-2.5 text-sm font-bold text-marfil hover:bg-vino-hover disabled:opacity-60 cursor-pointer;
   }
   .btn-claro {
-    @apply inline-flex items-center justify-center gap-2 border-2 border-vino-borde bg-marfil px-4 py-2.5 text-sm font-bold text-tinta hover:bg-vino-suave disabled:opacity-60 cursor-pointer;
+    @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border-2 border-vino-borde bg-marfil px-4 py-2.5 text-sm font-bold text-tinta hover:bg-vino-suave disabled:opacity-60 cursor-pointer;
   }
   .campo {
-    @apply w-full border-2 border-vino-borde bg-marfil px-3.5 py-2.5 text-sm text-tinta outline-none focus:bg-crema placeholder:text-tinta-suave/70;
+    @apply w-full border-2 border-vino-borde bg-marfil px-3.5 py-2.5 text-base font-bold text-tinta outline-none focus:bg-crema placeholder:text-tinta-suave/70;
   }
   .etiqueta {
     @apply mb-1 block text-xs font-bold uppercase tracking-wider text-tinta-suave;
   }
   .titulo-seccion {
-    @apply flex items-center gap-2.5 text-xl font-bold text-vino;
+    @apply flex flex-wrap items-center gap-2 text-lg font-bold text-vino sm:gap-2.5 sm:text-xl;
   }
   .vacio {
-    @apply border-[1.5px] border-dashed border-borde-suave px-4 py-7 text-center text-sm text-tinta-suave;
+    @apply border-2 border-dashed border-vino-borde px-4 py-7 text-center text-sm font-bold text-tinta-suave;
   }
 }
 
@@ -67,6 +105,199 @@ body {
   from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: translateY(0); }
 }
+
+@keyframes inicio-entrar {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes hero-polaroid {
+  from { opacity: 0; transform: scale(0.9) rotate(-3deg); }
+  to { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+
+.entrada-sitio > * {
+  animation: inicio-entrar 0.65s ease both;
+}
+.entrada-sitio > *:nth-child(1) { animation-delay: 0.04s; }
+.entrada-sitio > *:nth-child(2) { animation-delay: 0.12s; }
+.entrada-sitio > *:nth-child(3) { animation-delay: 0.2s; }
+.entrada-sitio > *:nth-child(4) { animation-delay: 0.48s; }
+
+.inicio-entrada > * {
+  animation: inicio-entrar 0.7s ease both;
+}
+.inicio-entrada > *:nth-child(1) { animation-delay: 0.22s; }
+.inicio-entrada > *:nth-child(2) { animation-delay: 0.32s; }
+.inicio-entrada > *:nth-child(3) { animation-delay: 0.4s; }
+.inicio-entrada > *:nth-child(4) { animation-delay: 0.48s; }
+.inicio-entrada > *:nth-child(5) { animation-delay: 0.56s; }
+.inicio-entrada > *:nth-child(6) { animation-delay: 0.64s; }
+.inicio-entrada > *:nth-child(7) { animation-delay: 0.72s; }
+
+.hero-polaroid {
+  animation: hero-polaroid 0.9s ease 0.28s both;
+}
+
+@keyframes disco-gira {
+  to { transform: rotate(360deg); }
+}
+.disco-vinilo {
+  animation: disco-gira 7.5s linear infinite;
+  animation-play-state: paused;
+}
+.disco-vinilo.girando {
+  animation-play-state: running;
+}
+
+.disco-barra {
+  appearance: none;
+  height: 10px;
+  border: 2px solid var(--color-vino-borde);
+  background: var(--color-crema-tinte);
+  cursor: pointer;
+}
+.disco-barra::-webkit-slider-runnable-track {
+  height: 10px;
+}
+.disco-barra::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -7px;
+  border: 2px solid var(--color-vino-borde);
+  background: var(--color-vino);
+  cursor: grab;
+}
+.disco-barra::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--color-vino-borde);
+  background: var(--color-vino);
+  cursor: grab;
+}
+
+/* Pecera: tapa = boca, peces siempre dentro del vaso. */
+.pecera {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  aspect-ratio: 1 / 1.05;
+  margin-inline: auto;
+}
+.pecera-boca,
+.pecera-vaso {
+  left: 8%;
+  width: 84%;
+}
+.pecera-boca {
+  position: absolute;
+  top: 0;
+  height: 20px;
+  z-index: 2;
+  border: 3px solid var(--color-vino-borde);
+  background: var(--color-vino);
+}
+.pecera-vaso {
+  position: absolute;
+  top: 17px;
+  bottom: 2%;
+  overflow: hidden;
+  border: 3px solid var(--color-vino-borde);
+  border-top: 0;
+  border-radius: 0 0 48% 48%;
+  background: var(--color-crema-tinte);
+}
+.pecera-pez {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  border: 2px solid transparent;
+  background: transparent;
+  color: var(--color-vino);
+  cursor: pointer;
+  animation: pecera-nadar 4.6s ease-in-out infinite;
+}
+.pecera-pez-rosa { color: var(--color-rosa); }
+.pecera-pez-activo {
+  z-index: 3;
+  border-color: var(--color-vino-borde);
+  background: var(--color-vino);
+  color: var(--color-marfil);
+}
+.pecera-frase {
+  font-size: clamp(1rem, 4.5vw, 1.35rem);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+@keyframes pecera-nadar {
+  0%, 100% { transform: translate(-50%, -50%) translate(0, 0); }
+  50% { transform: translate(-50%, -50%) translate(6px, -5px); }
+}
+
+.pecera-burbuja {
+  position: absolute;
+  border: 2px solid var(--color-vino-suave);
+  border-radius: 999px;
+  background: var(--color-marfil);
+  animation: pecera-burbuja 6s linear infinite;
+}
+.pecera-burbuja-a { left: 18%; bottom: 12%; width: 10px; height: 10px; }
+.pecera-burbuja-b { left: 46%; bottom: 8%; width: 14px; height: 14px; animation-delay: 1.8s; }
+.pecera-burbuja-c { left: 70%; bottom: 16%; width: 8px; height: 8px; animation-delay: 3.2s; }
+
+@keyframes pecera-burbuja {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-140px); }
+}
+
+.panel {
+  margin: auto;
+  width: min(92vw, 900px);
+  max-height: 92dvh;
+  border: 2px solid var(--color-vino-borde);
+  background: var(--color-marfil);
+  padding: 0;
+}
+.panel::backdrop { background: var(--color-tinta); opacity: 0.8; }
+
+.marco {
+  width: 100%;
+  max-width: 56rem;
+  min-width: 0;
+  margin-inline: auto;
+  padding-top: 1rem;
+  padding-bottom: max(3rem, env(safe-area-inset-bottom));
+  padding-left: max(0.75rem, env(safe-area-inset-left));
+  padding-right: max(0.75rem, env(safe-area-inset-right));
+}
+@media (min-width: 640px) {
+  .marco {
+    padding-top: 1.5rem;
+    padding-bottom: max(3.5rem, env(safe-area-inset-bottom));
+    padding-left: max(1.25rem, env(safe-area-inset-left));
+    padding-right: max(1.25rem, env(safe-area-inset-right));
+  }
+}
+@media (max-width: 767px) {
+  .panel {
+    width: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sobre-solapa, .carta-aparece { transition: none; animation: none; }
+  body::before, body::after { animation: none; }
+  .entrada-sitio > *, .inicio-entrada > *, .hero-polaroid { animation: none; }
+  .disco-vinilo { animation: none; }
+  .pecera-pez, .pecera-burbuja { animation: none; }
 }

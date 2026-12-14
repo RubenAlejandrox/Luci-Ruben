@@ -1,27 +1,50 @@
 import Link from "next/link";
 import { eq, isNull, sql } from "drizzle-orm";
-import { CalendarHeart, Gift, Hourglass, ListChecks, Mail } from "lucide-react";
-import { coupons, db, letters, plans, settings } from "@/db";
+import { CalendarHeart, Gift, Hourglass, ListChecks, Mail, Music } from "lucide-react";
+import { coupons, db, letters, plans, reasons, settings } from "@/db";
 import CuentaRegresiva from "@/components/CuentaRegresiva";
+import DiscosDedicados from "@/components/DiscosDedicados";
 import Frasco from "@/components/Frasco";
 import { diasDesde, fechaHora, fechaLarga } from "@/lib/fecha";
 
 export const dynamic = "force-dynamic";
 
 export default async function InicioPage() {
-  const [[ajustes], [carta], [conteo], [cupones]] = await Promise.all([
+  const [[ajustes], [carta], [conteo], [cupones], razones] = await Promise.all([
     db().select().from(settings).where(eq(settings.id, 1)),
     db().select({ openedAt: letters.openedAt }).from(letters).where(eq(letters.kind, "principal")),
     db().select({ total: sql<number>`count(*)::int`, hechos: sql<number>`count(*) filter (where ${plans.done})::int` }).from(plans),
     db().select({ n: sql<number>`count(*)::int` }).from(coupons).where(isNull(coupons.redeemedAt)),
+    db().select({ id: reasons.id, content: reasons.content }).from(reasons),
   ]);
 
   const dias = ajustes?.togetherSince ? diasDesde(ajustes.togetherSince) : null;
 
   return (
-    <div className="space-y-4">
+    <div className="inicio-entrada space-y-4">
+      <section className="tarjeta text-center">
+        <img
+          src="/img/luci-ruben-foto.png"
+          alt="Luci y Rubén"
+          width={920}
+          height={612}
+          className="hero-polaroid mx-auto h-auto w-full max-w-lg"
+        />
+        <p className="mt-3 px-1 font-carta text-base font-bold text-vino sm:text-xl">
+          Juntos desde: 26 de noviembre del 2026
+        </p>
+      </section>
+
+      <section className="tarjeta">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-2 border-b-2 border-borde-suave pb-3">
+          <h2 className="titulo-seccion"><Music className="size-5 shrink-0" aria-hidden /> Nuestras canciones</h2>
+          <Link href="/canciones" className="text-sm font-bold text-vino hover:underline">Ver todas</Link>
+        </div>
+        <DiscosDedicados />
+      </section>
+
       {carta && !carta.openedAt && (
-        <Link href="/carta" className="tarjeta flex items-center gap-4 bg-vino text-marfil hover:bg-vino-hover">
+        <Link href="/carta" className="tarjeta flex items-center gap-3 bg-vino text-marfil hover:bg-vino-hover sm:gap-4">
           <Mail className="size-8 shrink-0" aria-hidden />
           <span>
             <span className="block text-lg font-bold">Tienes una carta sin abrir</span>
@@ -69,7 +92,7 @@ export default async function InicioPage() {
         </section>
       </div>
 
-      <Frasco />
+      <Frasco razones={razones} />
     </div>
   );
 }

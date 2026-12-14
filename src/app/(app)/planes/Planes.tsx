@@ -64,7 +64,7 @@ export default function Planes({ iniciales }: { iniciales: Plan[] }) {
         </span>
       </div>
 
-      <div role="tablist" aria-label="Listas" className="mb-4 flex flex-wrap gap-2">
+      <div role="tablist" aria-label="Listas" className="mb-4 grid grid-cols-2 gap-2 border-2 border-vino-borde bg-marfil p-2 sm:flex sm:flex-wrap">
         {ORDEN.map((c) => {
           const S = SECCIONES[c];
           return (
@@ -73,8 +73,8 @@ export default function Planes({ iniciales }: { iniciales: Plan[] }) {
               role="tab"
               aria-selected={tab === c}
               onClick={() => { setTab(c); setError(null); }}
-              className={`inline-flex cursor-pointer items-center gap-2 border-2 border-vino-borde px-3.5 py-2 text-sm font-bold ${
-                tab === c ? "bg-vino text-marfil" : "bg-marfil text-tinta hover:bg-vino-suave"
+              className={`inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 border-2 border-vino-borde px-2 py-2 text-sm font-bold sm:w-auto sm:px-3.5 ${
+                tab === c ? "bg-vino text-marfil" : "bg-crema text-tinta hover:bg-vino-suave"
               }`}
             >
               <S.Icon className="size-4" aria-hidden /> {S.pestaña}
@@ -105,27 +105,27 @@ export default function Planes({ iniciales }: { iniciales: Plan[] }) {
         ) : (
           <ul className="flex flex-col gap-2.5">
             {items.map((p) => (
-              <li key={p.id} className={`flex items-center justify-between gap-3 border-[1.5px] px-3.5 py-3 ${
+              <li key={p.id} className={`flex items-start gap-2 border-2 px-3 py-2 ${
                 p.done ? "border-tinta-suave bg-hecho" : "border-vino-borde bg-marfil"}`}>
-                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
-                  <label className="flex cursor-pointer items-center gap-3 text-[15px] font-medium">
+                <div className="min-w-0 flex-1">
+                  <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[15px] font-bold">
                     <input
                       type="checkbox" checked={p.done} disabled={p.id < 0}
-                      className="size-[18px] shrink-0 cursor-pointer accent-vino"
+                      className="size-6 shrink-0 cursor-pointer accent-vino"
                       onChange={() => start(async () => { aplicar({ tipo: "marcar", id: p.id, done: !p.done }); await marcarPlan(p.id, !p.done); })}
                     />
-                    <span className={p.done ? "text-tinta-suave line-through" : ""}>{p.content}</span>
+                    <span className={`min-w-0 break-words ${p.done ? "text-tinta-suave line-through" : ""}`}>{p.content}</span>
                   </label>
                   {p.link && (
                     <a href={p.link} target="_blank" rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 border-[1.5px] border-vino-borde bg-vino-suave px-2.5 py-1 text-xs font-bold text-vino hover:bg-vino hover:text-marfil">
+                      className="mb-1 ml-9 inline-flex min-h-11 items-center gap-1.5 border-2 border-vino-borde bg-vino-suave px-2.5 text-xs font-bold text-vino hover:bg-vino hover:text-marfil">
                       <ExternalLink className="size-3.5" aria-hidden /> {etiquetaEnlace(p.link)}
                     </a>
                   )}
                 </div>
                 <button
                   type="button" title="Eliminar" aria-label={`Eliminar ${p.content}`} disabled={p.id < 0}
-                  className="cursor-pointer border border-transparent p-1.5 text-tinta-suave hover:border-borde-suave hover:text-vino"
+                  className="grid size-11 shrink-0 cursor-pointer place-items-center border-2 border-vino-borde text-tinta-suave hover:bg-vino-suave hover:text-vino"
                   onClick={() => { if (confirm("¿Eliminar este plan?")) start(async () => { aplicar({ tipo: "borrar", id: p.id }); await borrarPlan(p.id); }); }}
                 >
                   <Trash2 className="size-4" aria-hidden />

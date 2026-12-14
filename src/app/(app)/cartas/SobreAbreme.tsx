@@ -32,13 +32,15 @@ export default function SobreAbreme({ carta, abiertaEl }: { carta: Letter; abier
         </span>
       </button>
 
-      <dialog ref={dialogo} className="m-auto max-h-[90dvh] w-[min(92vw,640px)] overflow-y-auto border-2 border-vino-borde bg-marfil p-0 backdrop:bg-tinta/80">
-        <div className="sticky top-0 flex items-center justify-between border-b-2 border-vino-borde bg-marfil px-5 py-3">
-          <p className="font-bold text-vino">{carta.title}</p>
-          <button type="button" aria-label="Cerrar" className="btn px-2.5 py-1.5" onClick={() => dialogo.current?.close()}><X className="size-4" aria-hidden /></button>
+      <dialog ref={dialogo} className="panel">
+        <div className="flex h-full max-h-[100dvh] flex-col md:max-h-[92dvh]">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b-2 border-vino-borde bg-marfil px-5 py-3">
+          <p className="min-w-0 font-bold text-vino">{carta.title}</p>
+          <button type="button" aria-label="Cerrar" className="btn shrink-0 px-3" onClick={() => dialogo.current?.close()}><X className="size-4" aria-hidden /></button>
         </div>
-        <div className="px-6 py-7">
-          {lista ? <TextoCarta texto={carta.body} /> : <p className="text-center font-carta text-lg text-tinta-suave">Rubén todavía está escribiendo esta carta.</p>}
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-7">
+          {lista ? <TextoCarta texto={carta.body} /> : <p className="text-center font-carta text-lg font-bold text-tinta-suave">Rubén todavía está escribiendo esta carta.</p>}
+        </div>
         </div>
       </dialog>
     </>

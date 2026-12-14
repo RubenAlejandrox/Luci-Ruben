@@ -17,21 +17,21 @@ const ITEMS = [
 export default function Nav() {
   const path = usePathname();
   return (
-    <nav aria-label="Secciones" className="-mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
-      <ul className="flex w-max gap-2 sm:w-auto sm:flex-wrap">
+    <nav aria-label="Secciones" className="border-2 border-vino-borde bg-marfil p-2">
+      <ul className="grid grid-cols-2 gap-2 md:flex md:flex-wrap">
         {ITEMS.map(({ href, label, Icon }) => {
-          const activo = href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`);
+          const es = href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`);
           return (
-            <li key={href}>
+            <li key={href} className="min-w-0 md:w-auto">
               <Link
                 href={href}
-                aria-current={activo ? "page" : undefined}
-                className={`inline-flex items-center gap-2 whitespace-nowrap border-2 border-vino-borde px-3.5 py-2 text-sm font-bold ${
-                  activo ? "bg-vino text-marfil" : "bg-marfil text-tinta hover:bg-vino-suave"
+                aria-current={es ? "page" : undefined}
+                className={`flex min-h-11 w-full items-center justify-center gap-2 border-2 border-vino-borde px-2 py-2 text-center text-sm font-bold md:w-auto md:px-3.5 ${
+                  es ? "bg-vino text-marfil" : "bg-crema text-tinta hover:bg-vino-suave"
                 }`}
               >
-                <Icon className="size-4" aria-hidden />
-                {label}
+                <Icon className="size-4 shrink-0" aria-hidden />
+                <span className="min-w-0">{label}</span>
               </Link>
             </li>
           );
