@@ -1,0 +1,1168 @@
+From 8be3e0acba0b117330fae550784e546398ed76dc Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 13 Dec 2026 19:53:39 -0600
+Subject: [PATCH] =?UTF-8?q?feat:=20redise=C3=B1o=20suave=20y=20redondeado,?=
+ =?UTF-8?q?=20frasco=20de=20corazones?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- Estilo nuevo: tarjetas, botones y menú redondeados, bordes suaves
+- Tipografías Fraunces (títulos y cartas) y Nunito (texto)
+- La pecera se reemplaza por un frasco de vidrio con corazoncitos;
+  al tocar uno se despliega una notita con la razón
+- Cupones, cartas, planes, fotos y canciones con el mismo estilo
+- Sin scroll horizontal en 320 y 390 px
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01CqhsP38qVAmwhUWmSbt5vd
+---
+ package-lock.json                        |  20 ++
+ package.json                             |   2 +
+ src/app/(app)/ajustes/page.tsx           |   8 +-
+ src/app/(app)/canciones/NuevaCancion.tsx |   4 +-
+ src/app/(app)/canciones/page.tsx         |   8 +-
+ src/app/(app)/carta/Sobre.tsx            |   4 +-
+ src/app/(app)/cartas/SobreAbreme.tsx     |  10 +-
+ src/app/(app)/cartas/page.tsx            |   2 +-
+ src/app/(app)/cupones/page.tsx           |   8 +-
+ src/app/(app)/fotos/Galeria.tsx          |   4 +-
+ src/app/(app)/fotos/SubirFoto.tsx        |   4 +-
+ src/app/(app)/fotos/page.tsx             |   2 +-
+ src/app/(app)/layout.tsx                 |  41 ++--
+ src/app/(app)/page.tsx                   |  18 +-
+ src/app/(app)/planes/Planes.tsx          |  18 +-
+ src/app/entrar/LoginForm.tsx             |   2 +-
+ src/app/entrar/page.tsx                  |   4 +-
+ src/app/globals.css                      | 226 +++++++++++++++--------
+ src/app/layout.tsx                       |   3 +
+ src/components/CuentaRegresiva.tsx       |   6 +-
+ src/components/DiscoPlayer.tsx           |   8 +-
+ src/components/Frasco.tsx                | 165 ++++++++---------
+ src/components/Nav.tsx                   |  12 +-
+ 23 files changed, 330 insertions(+), 249 deletions(-)
+
+diff --git a/package-lock.json b/package-lock.json
+index e71fce3..2511caf 100644
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -8,6 +8,8 @@
+       "name": "luci-ruben",
+       "version": "1.0.0",
+       "dependencies": {
++        "@fontsource-variable/fraunces": "^5.3.2",
++        "@fontsource-variable/nunito": "^5.3.1",
+         "@neondatabase/serverless": "^1.2.2",
+         "@vercel/blob": "^2.9.0",
+         "drizzle-orm": "^0.45.4",
+@@ -49,6 +51,24 @@
+         "tslib": "^2.4.0"
+       }
+     },
++    "node_modules/@fontsource-variable/fraunces": {
++      "version": "5.3.2",
++      "resolved": "https://registry.npmjs.org/@fontsource-variable/fraunces/-/fraunces-5.3.2.tgz",
++      "integrity": "sha512-OGyiJOTaae2Wf6PO26LGuXTAgZTV11gb0vqs+F6xpmk5OkUvnCArlIT//2yV78XgYGvrgDPUJzC4Gq9jdso7DQ==",
++      "license": "OFL-1.1",
++      "funding": {
++        "url": "https://github.com/sponsors/ayuhito"
++      }
++    },
++    "node_modules/@fontsource-variable/nunito": {
++      "version": "5.3.1",
++      "resolved": "https://registry.npmjs.org/@fontsource-variable/nunito/-/nunito-5.3.1.tgz",
++      "integrity": "sha512-u19JtI1Qw2Hn0875WF1a3ggiLj+hy5pgS+/JDuYOh/YpzK9cOa4M+DyIWXveA23BMaPKXzacelgz7RSswOXjPQ==",
++      "license": "OFL-1.1",
++      "funding": {
++        "url": "https://github.com/sponsors/ayuhito"
++      }
++    },
+     "node_modules/@img/colour": {
+       "version": "1.1.0",
+       "resolved": "https://registry.npmjs.org/@img/colour/-/colour-1.1.0.tgz",
+diff --git a/package.json b/package.json
+index bea6e48..f775f5b 100644
+--- a/package.json
++++ b/package.json
+@@ -10,6 +10,8 @@
+     "db:setup": "node --env-file=.env.local scripts/setup-db.mjs"
+   },
+   "dependencies": {
++    "@fontsource-variable/fraunces": "^5.3.2",
++    "@fontsource-variable/nunito": "^5.3.1",
+     "@neondatabase/serverless": "^1.2.2",
+     "@vercel/blob": "^2.9.0",
+     "drizzle-orm": "^0.45.4",
+diff --git a/src/app/(app)/ajustes/page.tsx b/src/app/(app)/ajustes/page.tsx
+index f3dbf95..1c71774 100644
+--- a/src/app/(app)/ajustes/page.tsx
++++ b/src/app/(app)/ajustes/page.tsx
+@@ -11,7 +11,7 @@ export const metadata = { title: "Ajustes · Luci & Rubén" };
+ function Bloque({ titulo, Icon, children }: { titulo: string; Icon: typeof Heart; children: React.ReactNode }) {
+   return (
+     <section className="tarjeta">
+-      <h2 className="titulo-seccion mb-4 border-b-2 border-borde-suave pb-3"><Icon className="size-5" aria-hidden /> {titulo}</h2>
++      <h2 className="titulo-seccion mb-4 border-b border-borde-suave pb-3"><Icon className="size-5" aria-hidden /> {titulo}</h2>
+       {children}
+     </section>
+   );
+@@ -51,7 +51,7 @@ export default async function AjustesPage() {
+       <Bloque titulo="Cartas «ábreme cuando…»" Icon={MailOpen}>
+         <div className="space-y-4">
+           {cartas.map((c) => (
+-            <div key={c.id} className="border-2 border-vino-borde bg-crema p-3">
++            <div key={c.id} className="caja p-3 sm:p-4">
+               <form action={a.guardarCarta} className="space-y-2">
+                 <input type="hidden" name="id" value={c.id} />
+                 <input name="titulo" defaultValue={c.title} required maxLength={100} className="campo font-bold" aria-label="Título de la carta" />
+@@ -82,7 +82,7 @@ export default async function AjustesPage() {
+           <BotonEnviar>Agregar al frasco</BotonEnviar>
+         </form>
+         {razones.length === 0 ? <p className="vacio">El frasco está vacío.</p> : (
+-          <ul className="max-h-80 divide-y divide-borde-suave overflow-y-auto border-2 border-vino-borde bg-marfil">
++          <ul className="caja max-h-80 divide-y divide-borde-suave overflow-y-auto">
+             {razones.map((r) => (
+               <li key={r.id} className="flex items-center justify-between gap-2 px-3 py-2 text-sm">
+                 <span><span className="text-tinta-suave">…que </span>{r.content}</span>
+@@ -97,7 +97,7 @@ export default async function AjustesPage() {
+       <Bloque titulo="Cupones" Icon={Gift}>
+         <ul className="mb-3 space-y-2">
+           {cupones.map((c) => (
+-            <li key={c.id} className="flex items-center justify-between gap-2 border-[1.5px] border-vino-borde bg-marfil px-3 py-2 text-sm">
++            <li key={c.id} className="caja flex items-center justify-between gap-2 px-4 py-1.5 text-sm">
+               <span className={c.redeemedAt ? "text-tinta-suave line-through" : ""}>{c.title}</span>
+               <span className="flex">
+                 {c.redeemedAt && (
+diff --git a/src/app/(app)/canciones/NuevaCancion.tsx b/src/app/(app)/canciones/NuevaCancion.tsx
+index 30d018b..eb4559c 100644
+--- a/src/app/(app)/canciones/NuevaCancion.tsx
++++ b/src/app/(app)/canciones/NuevaCancion.tsx
+@@ -18,12 +18,12 @@ export default function NuevaCancion() {
+   }
+ 
+   return (
+-    <form ref={form} action={accion} className="space-y-3 border-2 border-vino-borde bg-crema p-4">
++    <form ref={form} action={accion} className="caja space-y-4 p-4 sm:p-5">
+       <fieldset>
+         <legend className="etiqueta">¿Quién la dedica?</legend>
+         <div className="grid grid-cols-2 gap-2">
+           {[["ruben", "Rubén → Luci"], ["luci", "Luci → Rubén"]].map(([v, l]) => (
+-            <label key={v} className="flex cursor-pointer items-center gap-2 border-2 border-vino-borde bg-marfil px-3 py-2.5 text-sm font-bold has-[:checked]:bg-vino has-[:checked]:text-marfil">
++            <label key={v} className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-vino/15 bg-marfil px-3 py-2.5 text-sm font-bold has-[:checked]:bg-vino has-[:checked]:text-marfil">
+               <input type="radio" name="quien" value={v} required className="accent-vino" /> {l}
+             </label>
+           ))}
+diff --git a/src/app/(app)/canciones/page.tsx b/src/app/(app)/canciones/page.tsx
+index 3dd7416..fb5120d 100644
+--- a/src/app/(app)/canciones/page.tsx
++++ b/src/app/(app)/canciones/page.tsx
+@@ -16,7 +16,7 @@ export default async function CancionesPage() {
+   return (
+     <section className="tarjeta min-w-0">
+       <h2 className="titulo-seccion mb-2"><Music className="size-5 shrink-0" aria-hidden /> Nuestras canciones</h2>
+-      <p className="mb-5 border-b-2 border-borde-suave pb-3.5 text-sm text-tinta-suave">
++      <p className="mb-5 border-b border-borde-suave pb-3.5 text-sm text-tinta-suave">
+         Las que nos dedicamos: toca el disco para escucharlas aquí, o ábrelas en Spotify.
+       </p>
+       <div className="mb-6"><DiscosDedicados /></div>
+@@ -29,10 +29,10 @@ export default async function CancionesPage() {
+           {lista.map((c) => {
+             const r = reproductor(c.url);
+             return (
+-              <li key={c.id} className="border-2 border-vino-borde bg-marfil">
+-                <div className="flex items-start justify-between gap-3 border-b-[1.5px] border-borde-suave p-3.5">
++              <li key={c.id} className="caja overflow-hidden">
++                <div className="flex items-start justify-between gap-3 border-b border-borde-suave p-3.5">
+                   <div className="min-w-0">
+-                    <span className="mb-1 inline-block border-[1.5px] border-vino-borde bg-vino px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-marfil">
++                    <span className="chip mb-2">
+                       {c.dedicatedBy === "ruben" ? "Rubén → Luci" : "Luci → Rubén"}
+                     </span>
+                     <h3 className="font-bold">{c.title}</h3>
+diff --git a/src/app/(app)/carta/Sobre.tsx b/src/app/(app)/carta/Sobre.tsx
+index 6dad470..ef2ceb9 100644
+--- a/src/app/(app)/carta/Sobre.tsx
++++ b/src/app/(app)/carta/Sobre.tsx
+@@ -31,14 +31,14 @@ export default function Sobre({ id, texto, abierta }: { id: number | null; texto
+         type="button"
+         onClick={abrir}
+         aria-label="Abrir la carta"
+-        className={`group relative aspect-[3/2] ${abriendo ? "sobre-abierto" : ""} w-full max-w-md cursor-pointer border-2 border-vino-borde bg-vino [perspective:800px]`}
++        className={`group relative aspect-[3/2] ${abriendo ? "sobre-abierto" : ""} w-full max-w-md cursor-pointer overflow-hidden rounded-3xl bg-vino [perspective:800px]`}
+       >
+         {/* cuerpo del sobre */}
+         <span className="absolute inset-x-0 bottom-0 h-1/2 bg-vino-borde [clip-path:polygon(0_100%,50%_0,100%_100%)]" aria-hidden />
+         {/* solapa */}
+         <span className="sobre-solapa absolute inset-x-0 top-0 h-full bg-vino-hover" aria-hidden />
+         {/* sello */}
+-        <span className="absolute left-1/2 top-[52%] flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center border-2 border-vino-borde bg-marfil text-vino transition-transform group-hover:scale-110">
++        <span className="absolute left-1/2 top-[52%] flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-marfil ring-4 ring-rosa/40 text-vino transition-transform group-hover:scale-110">
+           <Heart className="size-8 fill-current" aria-hidden />
+         </span>
+       </button>
+diff --git a/src/app/(app)/cartas/SobreAbreme.tsx b/src/app/(app)/cartas/SobreAbreme.tsx
+index dedd541..9c624b8 100644
+--- a/src/app/(app)/cartas/SobreAbreme.tsx
++++ b/src/app/(app)/cartas/SobreAbreme.tsx
+@@ -19,13 +19,13 @@ export default function SobreAbreme({ carta, abiertaEl }: { carta: Letter; abier
+   return (
+     <>
+       <button type="button" onClick={abrir}
+-        className={`flex w-full cursor-pointer items-center gap-4 border-2 border-vino-borde p-4 text-left ${
+-          carta.openedAt ? "bg-marfil hover:bg-vino-suave" : "bg-vino text-marfil hover:bg-vino-hover"}`}>
+-        <span className={`flex size-12 shrink-0 items-center justify-center border-2 border-vino-borde ${carta.openedAt ? "bg-vino-suave text-vino" : "bg-marfil text-vino"}`}>
++        className={`flex w-full cursor-pointer items-center gap-4 rounded-3xl border p-4 text-left transition ${
++          carta.openedAt ? "border-borde-suave bg-papel hover:bg-vino-suave" : "border-transparent bg-vino text-marfil hover:bg-vino-hover"}`}>
++        <span className={`flex size-12 shrink-0 items-center justify-center rounded-full ${carta.openedAt ? "bg-vino-suave text-vino" : "bg-marfil text-vino"}`}>
+           <Heart className="size-6 fill-current" aria-hidden />
+         </span>
+         <span>
+-          <span className="block font-carta text-lg">Ábreme… {carta.title.charAt(0).toLowerCase() + carta.title.slice(1)}</span>
++          <span className="block font-display text-lg italic">Ábreme… {carta.title.charAt(0).toLowerCase() + carta.title.slice(1)}</span>
+           <span className={`text-xs ${carta.openedAt ? "text-tinta-suave" : "opacity-90"}`}>
+             {abiertaEl ? `Abierta el ${abiertaEl}` : "Sin abrir"}
+           </span>
+@@ -34,7 +34,7 @@ export default function SobreAbreme({ carta, abiertaEl }: { carta: Letter; abier
+ 
+       <dialog ref={dialogo} className="panel">
+         <div className="flex h-full max-h-[100dvh] flex-col md:max-h-[92dvh]">
+-        <div className="flex shrink-0 items-center justify-between gap-3 border-b-2 border-vino-borde bg-marfil px-5 py-3">
++        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-borde-suave bg-marfil px-5 py-3">
+           <p className="min-w-0 font-bold text-vino">{carta.title}</p>
+           <button type="button" aria-label="Cerrar" className="btn shrink-0 px-3" onClick={() => dialogo.current?.close()}><X className="size-4" aria-hidden /></button>
+         </div>
+diff --git a/src/app/(app)/cartas/page.tsx b/src/app/(app)/cartas/page.tsx
+index b9b8c82..5893b2b 100644
+--- a/src/app/(app)/cartas/page.tsx
++++ b/src/app/(app)/cartas/page.tsx
+@@ -12,7 +12,7 @@ export default async function CartasPage() {
+   return (
+     <section className="tarjeta">
+       <h2 className="titulo-seccion mb-1"><MailOpen className="size-5" aria-hidden /> Ábreme cuando…</h2>
+-      <p className="mb-5 border-b-2 border-borde-suave pb-3.5 text-sm text-tinta-suave">Cartas para los momentos en que estamos lejos.</p>
++      <p className="mb-5 border-b border-borde-suave pb-3.5 text-sm text-tinta-suave">Cartas para los momentos en que estamos lejos.</p>
+       {cartas.length === 0 ? (
+         <p className="vacio">Aún no hay cartas.</p>
+       ) : (
+diff --git a/src/app/(app)/cupones/page.tsx b/src/app/(app)/cupones/page.tsx
+index 0312c4e..0b3cf55 100644
+--- a/src/app/(app)/cupones/page.tsx
++++ b/src/app/(app)/cupones/page.tsx
+@@ -12,17 +12,17 @@ export default async function CuponesPage() {
+   return (
+     <section className="tarjeta">
+       <h2 className="titulo-seccion mb-1"><Gift className="size-5" aria-hidden /> Cupones</h2>
+-      <p className="mb-5 border-b-2 border-borde-suave pb-3.5 text-sm text-tinta-suave">Válidos en cualquier reencuentro. Cada uno se usa una vez.</p>
++      <p className="mb-5 border-b border-borde-suave pb-3.5 text-sm text-tinta-suave">Válidos en cualquier reencuentro. Cada uno se usa una vez.</p>
+       {lista.length === 0 ? (
+         <p className="vacio">No hay cupones todavía.</p>
+       ) : (
+         <ul className="grid gap-3 sm:grid-cols-2">
+           {lista.map((c) => (
+-            <li key={c.id} className={`relative border-2 border-dashed p-4 ${c.redeemedAt ? "border-tinta-suave bg-hecho" : "border-vino-borde bg-marfil"}`}>
++            <li key={c.id} className={`relative rounded-3xl border-[1.5px] border-dashed p-5 ${c.redeemedAt ? "border-borde-suave bg-hecho/70" : "border-rosa bg-papel"}`}>
+               <p className="text-[11px] font-bold uppercase tracking-widest text-tinta-suave">Vale por</p>
+-              <p className={`mb-4 font-carta text-2xl ${c.redeemedAt ? "text-tinta-suave line-through" : "text-vino"}`}>{c.title}</p>
++              <p className={`mb-4 font-display text-2xl italic ${c.redeemedAt ? "text-tinta-suave line-through" : "text-vino"}`}>{c.title}</p>
+               {c.redeemedAt ? (
+-                <p className="inline-flex -rotate-3 items-center gap-1.5 border-2 border-vino-borde px-2.5 py-1 text-sm font-bold uppercase text-vino">
++                <p className="inline-flex -rotate-3 items-center gap-1.5 rounded-full border-2 border-vino/60 px-3 py-1 text-sm font-bold uppercase text-vino">
+                   <Heart className="size-3.5 fill-current" aria-hidden /> Canjeado · {fechaCorta(c.redeemedAt)}
+                 </p>
+               ) : (
+diff --git a/src/app/(app)/fotos/Galeria.tsx b/src/app/(app)/fotos/Galeria.tsx
+index 7279bac..63f6500 100644
+--- a/src/app/(app)/fotos/Galeria.tsx
++++ b/src/app/(app)/fotos/Galeria.tsx
+@@ -20,7 +20,7 @@ export default function Galeria({ fotos, fechas }: { fotos: Photo[]; fechas: Rec
+       <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
+         {fotos.map((f) => (
+           <li key={f.id}>
+-            <button type="button" onClick={() => abrir(f)} className="block w-full cursor-pointer border-2 border-vino-borde bg-marfil p-1.5 pb-2 text-left hover:bg-vino-suave">
++            <button type="button" onClick={() => abrir(f)} className="block w-full cursor-pointer rounded-2xl border border-borde-suave bg-marfil p-2 pb-2.5 text-left transition hover:-translate-y-0.5 hover:border-vino/25">
+               {/* eslint-disable-next-line @next/next/no-img-element */}
+               <img src={f.url} alt={f.caption ?? "Foto de Luci y Rubén"} loading="lazy" className="aspect-square w-full object-cover" />
+               {f.caption && <span className="mt-1.5 line-clamp-2 block font-carta text-sm leading-snug">{f.caption}</span>}
+@@ -33,7 +33,7 @@ export default function Galeria({ fotos, fechas }: { fotos: Photo[]; fechas: Rec
+       <dialog ref={dialogo} onClose={() => setActual(null)} className="panel">
+         {actual && (
+           <div className="flex h-full max-h-[100dvh] flex-col md:max-h-[92dvh]">
+-            <div className="flex shrink-0 items-center justify-between gap-3 border-b-2 border-vino-borde p-3">
++            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-borde-suave p-3">
+               <div className="min-w-0">
+                 {actual.caption && <p className="font-carta font-bold">{actual.caption}</p>}
+                 {fechas[actual.id] && <p className="text-xs font-bold text-tinta-suave">{fechas[actual.id]}</p>}
+diff --git a/src/app/(app)/fotos/SubirFoto.tsx b/src/app/(app)/fotos/SubirFoto.tsx
+index 8e4f4c4..448482a 100644
+--- a/src/app/(app)/fotos/SubirFoto.tsx
++++ b/src/app/(app)/fotos/SubirFoto.tsx
+@@ -51,8 +51,8 @@ export default function SubirFoto() {
+   }
+ 
+   return (
+-    <form ref={form} action={enviar} className="space-y-3 border-2 border-vino-borde bg-crema p-4">
+-      <label className="flex min-h-40 cursor-pointer items-center justify-center border-2 border-dashed border-vino-borde bg-marfil">
++    <form ref={form} action={enviar} className="caja space-y-4 p-4 sm:p-5">
++      <label className="flex min-h-40 cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-[1.5px] border-dashed border-rosa/70 bg-marfil">
+         {vista ? (
+           // eslint-disable-next-line @next/next/no-img-element
+           <img src={vista} alt="Vista previa" className="max-h-64 object-contain" />
+diff --git a/src/app/(app)/fotos/page.tsx b/src/app/(app)/fotos/page.tsx
+index bbd11e9..d850619 100644
+--- a/src/app/(app)/fotos/page.tsx
++++ b/src/app/(app)/fotos/page.tsx
+@@ -15,7 +15,7 @@ export default async function FotosPage() {
+ 
+   return (
+     <section className="tarjeta">
+-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b-2 border-borde-suave pb-3.5">
++      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-borde-suave pb-3.5">
+         <h2 className="titulo-seccion"><Camera className="size-5" aria-hidden /> Nuestras fotos</h2>
+         <span className="text-sm text-tinta-suave">{fotos.length} {fotos.length === 1 ? "foto" : "fotos"}</span>
+       </div>
+diff --git a/src/app/(app)/layout.tsx b/src/app/(app)/layout.tsx
+index d36c34e..0d389d8 100644
+--- a/src/app/(app)/layout.tsx
++++ b/src/app/(app)/layout.tsx
+@@ -7,24 +7,29 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
+   return (
+     <div className="marco">
+       <EntradaPagina>
+-      <header className="tarjeta mb-4">
+-        <Link href="/" className="inline-flex items-center gap-1.5 border-[1.5px] border-vino-borde bg-vino px-2.5 py-1 text-xs font-bold uppercase tracking-wider text-marfil">
+-          <Heart className="size-3.5 fill-current" aria-hidden /> Luci &amp; Rubén
+-        </Link>
+-        <p className="mt-3 text-[15px] font-bold text-tinta-suave">Cada reencuentro cuenta.</p>
+-      </header>
+-      <div className="mb-4">
+-        <Nav />
+-      </div>
+-      <main>{children}</main>
+-      <footer className="mt-8 flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-tinta-suave">
+-        <span className="inline-flex items-center gap-1.5">
+-          Hecho con <Heart className="size-3 fill-vino text-vino" aria-label="amor" /> por Rubén
+-        </span>
+-        <Link href="/ajustes" className="inline-flex min-h-11 items-center gap-1 hover:text-vino">
+-          <Settings className="size-3.5" aria-hidden /> Ajustes
+-        </Link>
+-      </footer>
++        <header className="mb-5 pt-2 text-center sm:mb-6">
++          <Link href="/" className="inline-flex flex-col items-center">
++            <span className="mb-2 grid size-10 place-items-center rounded-full bg-vino text-marfil">
++              <Heart className="size-5 fill-current" aria-hidden />
++            </span>
++            <span className="font-display text-[2.4rem] font-semibold italic leading-none tracking-tight text-vino sm:text-5xl">
++              Luci <span className="font-normal not-italic text-rosa">&amp;</span> Rubén
++            </span>
++          </Link>
++          <p className="mt-2 text-sm font-semibold tracking-wide text-tinta-suave">Cada reencuentro cuenta</p>
++        </header>
++        <div className="mb-5">
++          <Nav />
++        </div>
++        <main>{children}</main>
++        <footer className="mt-10 flex flex-wrap items-center justify-between gap-2 px-1 text-xs font-semibold text-tinta-suave">
++          <span className="inline-flex items-center gap-1.5">
++            Hecho con <Heart className="size-3 fill-vino text-vino" aria-label="amor" /> por Rubén
++          </span>
++          <Link href="/ajustes" className="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 hover:bg-vino-suave hover:text-vino">
++            <Settings className="size-3.5" aria-hidden /> Ajustes
++          </Link>
++        </footer>
+       </EntradaPagina>
+     </div>
+   );
+diff --git a/src/app/(app)/page.tsx b/src/app/(app)/page.tsx
+index 807d69b..e77eab4 100644
+--- a/src/app/(app)/page.tsx
++++ b/src/app/(app)/page.tsx
+@@ -28,15 +28,15 @@ export default async function InicioPage() {
+           alt="Luci y Rubén"
+           width={920}
+           height={612}
+-          className="hero-polaroid mx-auto h-auto w-full max-w-lg"
++          className="hero-polaroid mx-auto h-auto w-full max-w-lg rounded-3xl"
+         />
+-        <p className="mt-3 px-1 font-carta text-base font-bold text-vino sm:text-xl">
++        <p className="mt-4 px-1 font-display text-lg italic text-vino sm:text-xl">
+           Juntos desde: 26 de noviembre del 2026
+         </p>
+       </section>
+ 
+       <section className="tarjeta">
+-        <div className="mb-4 flex flex-wrap items-end justify-between gap-2 border-b-2 border-borde-suave pb-3">
++        <div className="mb-4 flex flex-wrap items-end justify-between gap-2 border-b border-borde-suave pb-3">
+           <h2 className="titulo-seccion"><Music className="size-5 shrink-0" aria-hidden /> Nuestras canciones</h2>
+           <Link href="/canciones" className="text-sm font-bold text-vino hover:underline">Ver todas</Link>
+         </div>
+@@ -44,7 +44,7 @@ export default async function InicioPage() {
+       </section>
+ 
+       {carta && !carta.openedAt && (
+-        <Link href="/carta" className="tarjeta flex items-center gap-3 bg-vino text-marfil hover:bg-vino-hover sm:gap-4">
++        <Link href="/carta" className="tarjeta flex items-center gap-3 border-0 bg-vino text-marfil hover:bg-vino-hover sm:gap-4">
+           <Mail className="size-8 shrink-0" aria-hidden />
+           <span>
+             <span className="block text-lg font-bold">Tienes una carta sin abrir</span>
+@@ -70,7 +70,7 @@ export default async function InicioPage() {
+           <h2 className="titulo-seccion mb-2"><CalendarHeart className="size-5" aria-hidden /> Juntos</h2>
+           {dias !== null && dias >= 0 ? (
+             <>
+-              <p className="text-4xl font-extrabold text-vino tabular-nums">{dias.toLocaleString("es-MX")} <span className="text-lg font-bold">días</span></p>
++              <p className="font-display text-5xl font-semibold text-vino tabular-nums">{dias.toLocaleString("es-MX")} <span className="text-lg font-bold">días</span></p>
+               <p className="text-sm text-tinta-suave">desde el {fechaLarga(ajustes!.togetherSince!)}</p>
+             </>
+           ) : (
+@@ -79,14 +79,14 @@ export default async function InicioPage() {
+         </section>
+ 
+         <section className="tarjeta grid grid-cols-2 gap-3">
+-          <Link href="/planes" className="border-2 border-vino-borde bg-crema-tinte p-3 hover:bg-vino-suave">
++          <Link href="/planes" className="caja p-4 transition hover:border-vino/25 hover:bg-vino-suave">
+             <ListChecks className="mb-1 size-5 text-vino" aria-hidden />
+-            <span className="block text-2xl font-extrabold text-vino tabular-nums">{conteo?.hechos ?? 0}/{conteo?.total ?? 0}</span>
++            <span className="block font-display text-3xl font-semibold text-vino tabular-nums">{conteo?.hechos ?? 0}/{conteo?.total ?? 0}</span>
+             <span className="text-xs font-bold text-tinta-suave">planes cumplidos</span>
+           </Link>
+-          <Link href="/cupones" className="border-2 border-vino-borde bg-crema-tinte p-3 hover:bg-vino-suave">
++          <Link href="/cupones" className="caja p-4 transition hover:border-vino/25 hover:bg-vino-suave">
+             <Gift className="mb-1 size-5 text-vino" aria-hidden />
+-            <span className="block text-2xl font-extrabold text-vino tabular-nums">{cupones?.n ?? 0}</span>
++            <span className="block font-display text-3xl font-semibold text-vino tabular-nums">{cupones?.n ?? 0}</span>
+             <span className="text-xs font-bold text-tinta-suave">cupones por usar</span>
+           </Link>
+         </section>
+diff --git a/src/app/(app)/planes/Planes.tsx b/src/app/(app)/planes/Planes.tsx
+index f6bc404..18132df 100644
+--- a/src/app/(app)/planes/Planes.tsx
++++ b/src/app/(app)/planes/Planes.tsx
+@@ -59,12 +59,12 @@ export default function Planes({ iniciales }: { iniciales: Plan[] }) {
+   return (
+     <div>
+       <div className="mb-3 flex justify-end">
+-        <span className="border-[1.5px] border-vino-borde bg-crema-tinte px-2.5 py-1 text-[13px] font-bold text-vino">
++        <span className="chip normal-case tracking-normal text-[13px]">
+           {hechos} / {lista.length} cumplidos
+         </span>
+       </div>
+ 
+-      <div role="tablist" aria-label="Listas" className="mb-4 grid grid-cols-2 gap-2 border-2 border-vino-borde bg-marfil p-2 sm:flex sm:flex-wrap">
++      <div role="tablist" aria-label="Listas" className="mb-5 flex flex-wrap justify-center gap-2">
+         {ORDEN.map((c) => {
+           const S = SECCIONES[c];
+           return (
+@@ -73,9 +73,7 @@ export default function Planes({ iniciales }: { iniciales: Plan[] }) {
+               role="tab"
+               aria-selected={tab === c}
+               onClick={() => { setTab(c); setError(null); }}
+-              className={`inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 border-2 border-vino-borde px-2 py-2 text-sm font-bold sm:w-auto sm:px-3.5 ${
+-                tab === c ? "bg-vino text-marfil" : "bg-crema text-tinta hover:bg-vino-suave"
+-              }`}
++              className={`pildora ${tab === c ? "pildora-activa" : "pildora-inactiva"}`}
+             >
+               <S.Icon className="size-4" aria-hidden /> {S.pestaña}
+             </button>
+@@ -84,7 +82,7 @@ export default function Planes({ iniciales }: { iniciales: Plan[] }) {
+       </div>
+ 
+       <section className="tarjeta">
+-        <h2 className="titulo-seccion mb-5 border-b-2 border-borde-suave pb-3.5"><Icon className="size-5" aria-hidden /> {titulo}</h2>
++        <h2 className="titulo-seccion mb-5 border-b border-borde-suave pb-3.5"><Icon className="size-5" aria-hidden /> {titulo}</h2>
+ 
+         <form ref={form} action={enviar} className="mb-5 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+           <input type="hidden" name="categoria" value={tab} />
+@@ -105,8 +103,8 @@ export default function Planes({ iniciales }: { iniciales: Plan[] }) {
+         ) : (
+           <ul className="flex flex-col gap-2.5">
+             {items.map((p) => (
+-              <li key={p.id} className={`flex items-start gap-2 border-2 px-3 py-2 ${
+-                p.done ? "border-tinta-suave bg-hecho" : "border-vino-borde bg-marfil"}`}>
++              <li key={p.id} className={`flex items-start gap-2 rounded-2xl border px-3 py-2 transition ${
++                p.done ? "border-transparent bg-hecho/70" : "border-borde-suave bg-papel"}`}>
+                 <div className="min-w-0 flex-1">
+                   <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[15px] font-bold">
+                     <input
+@@ -118,14 +116,14 @@ export default function Planes({ iniciales }: { iniciales: Plan[] }) {
+                   </label>
+                   {p.link && (
+                     <a href={p.link} target="_blank" rel="noopener noreferrer"
+-                      className="mb-1 ml-9 inline-flex min-h-11 items-center gap-1.5 border-2 border-vino-borde bg-vino-suave px-2.5 text-xs font-bold text-vino hover:bg-vino hover:text-marfil">
++                      className="mb-1 ml-9 inline-flex min-h-9 items-center gap-1.5 rounded-full bg-vino-suave px-3 text-xs font-bold text-vino hover:bg-vino hover:text-marfil">
+                       <ExternalLink className="size-3.5" aria-hidden /> {etiquetaEnlace(p.link)}
+                     </a>
+                   )}
+                 </div>
+                 <button
+                   type="button" title="Eliminar" aria-label={`Eliminar ${p.content}`} disabled={p.id < 0}
+-                  className="grid size-11 shrink-0 cursor-pointer place-items-center border-2 border-vino-borde text-tinta-suave hover:bg-vino-suave hover:text-vino"
++                  className="btn-icono"
+                   onClick={() => { if (confirm("¿Eliminar este plan?")) start(async () => { aplicar({ tipo: "borrar", id: p.id }); await borrarPlan(p.id); }); }}
+                 >
+                   <Trash2 className="size-4" aria-hidden />
+diff --git a/src/app/entrar/LoginForm.tsx b/src/app/entrar/LoginForm.tsx
+index da3ad67..4a40295 100644
+--- a/src/app/entrar/LoginForm.tsx
++++ b/src/app/entrar/LoginForm.tsx
+@@ -22,7 +22,7 @@ export default function LoginForm() {
+         />
+       </div>
+       {state.error && (
+-        <p role="alert" className="border-[1.5px] border-vino-borde bg-vino-suave px-3 py-2 text-sm text-vino">
++        <p role="alert" className="rounded-2xl bg-vino-suave px-4 py-2.5 text-sm font-semibold text-vino">
+           {state.error}
+         </p>
+       )}
+diff --git a/src/app/entrar/page.tsx b/src/app/entrar/page.tsx
+index b1e1bb8..1b0bee5 100644
+--- a/src/app/entrar/page.tsx
++++ b/src/app/entrar/page.tsx
+@@ -8,10 +8,10 @@ export default function EntrarPage() {
+   return (
+     <main className="flex min-h-dvh items-center justify-center px-3 py-8 [padding-left:max(0.75rem,env(safe-area-inset-left))] [padding-right:max(0.75rem,env(safe-area-inset-right))] sm:px-4 sm:py-10">
+       <div className="tarjeta w-full max-w-sm text-center">
+-        <span className="mx-auto mb-4 flex size-14 items-center justify-center border-2 border-vino-borde bg-vino text-marfil">
++        <span className="mx-auto mb-4 flex size-14 items-center justify-center rounded-full bg-vino text-marfil">
+           <Heart className="size-7 fill-current" />
+         </span>
+-        <h1 className="text-2xl font-extrabold tracking-tight text-vino">Luci &amp; Rubén</h1>
++        <h1 className="font-display text-4xl font-semibold italic tracking-tight text-vino">Luci <span className="font-normal not-italic text-rosa">&amp;</span> Rubén</h1>
+         <p className="mb-6 mt-1 text-sm text-tinta-suave">Un rincón solo para los dos.</p>
+         <LoginForm />
+       </div>
+diff --git a/src/app/globals.css b/src/app/globals.css
+index dd52fe7..38293d0 100644
+--- a/src/app/globals.css
++++ b/src/app/globals.css
+@@ -14,8 +14,14 @@
+   --color-vino-suave: #F5E6EA;
+   --color-rosa: #C98A97;
+ 
+-  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+-  --font-carta: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
++  --color-rosa-claro: #EFD3D9;
++  --color-papel: #FBF5EE;
++
++  --font-sans: "Nunito Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
++  --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
++  --font-carta: "Fraunces Variable", Georgia, "Iowan Old Style", serif;
++
++  --radius-tarjeta: 1.75rem;
+ }
+ 
+ html, body {
+@@ -26,7 +32,7 @@ body {
+   background-color: #F6EFE6;
+   color: var(--color-tinta);
+   font-family: var(--font-sans);
+-  font-weight: 700;
++  font-weight: 500;
+   line-height: 1.5;
+   isolation: isolate;
+ }
+@@ -64,28 +70,50 @@ body::after {
+   to { background-position: -190px -190px; }
+ }
+ 
+-/* Componentes flat 2D: bordes sólidos, sin sombras ni degradados */
++/* Componentes: suaves, redondeados, sin bordes duros */
+ @layer components {
+   .tarjeta {
+-    @apply min-w-0 border-2 border-vino-borde bg-marfil p-4 sm:p-6;
++    @apply min-w-0 rounded-[var(--radius-tarjeta)] border border-vino/10 bg-marfil p-5 sm:p-7;
++    box-shadow: 0 1px 0 rgb(107 29 47 / 0.04), 0 22px 44px -32px rgb(94 25 41 / 0.45);
++  }
++  .caja {
++    @apply rounded-2xl border border-borde-suave/80 bg-papel;
++  }
++  .chip {
++    @apply inline-flex items-center gap-1.5 rounded-full bg-vino-suave px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-vino;
+   }
+   .btn {
+-    @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border-2 border-vino-borde bg-vino px-4 py-2.5 text-sm font-bold text-marfil hover:bg-vino-hover disabled:opacity-60 cursor-pointer;
++    @apply inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-vino px-5 py-2.5 text-sm font-bold text-marfil transition hover:bg-vino-hover active:scale-[0.98] disabled:opacity-60;
+   }
+   .btn-claro {
+-    @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border-2 border-vino-borde bg-marfil px-4 py-2.5 text-sm font-bold text-tinta hover:bg-vino-suave disabled:opacity-60 cursor-pointer;
++    @apply inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-vino/20 bg-marfil px-5 py-2.5 text-sm font-bold text-vino transition hover:border-vino/40 hover:bg-vino-suave active:scale-[0.98] disabled:opacity-60;
++  }
++  .btn-icono {
++    @apply grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-tinta-suave transition hover:bg-vino-suave hover:text-vino;
+   }
+   .campo {
+-    @apply w-full border-2 border-vino-borde bg-marfil px-3.5 py-2.5 text-base font-bold text-tinta outline-none focus:bg-crema placeholder:text-tinta-suave/70;
++    @apply w-full rounded-2xl border border-borde-suave bg-papel px-4 py-3 text-base font-medium text-tinta outline-none transition placeholder:text-tinta-suave/60 focus:border-vino/40 focus:bg-marfil focus:ring-4 focus:ring-vino/10;
+   }
+   .etiqueta {
+-    @apply mb-1 block text-xs font-bold uppercase tracking-wider text-tinta-suave;
++    @apply mb-1.5 block text-[11px] font-bold uppercase tracking-[0.14em] text-tinta-suave;
+   }
+   .titulo-seccion {
+-    @apply flex flex-wrap items-center gap-2 text-lg font-bold text-vino sm:gap-2.5 sm:text-xl;
++    @apply flex flex-wrap items-center gap-2.5 font-display text-[1.45rem] font-semibold leading-tight tracking-tight text-vino sm:text-[1.65rem];
++  }
++  .titulo-seccion > svg {
++    @apply box-content size-4 shrink-0 rounded-full bg-vino-suave p-2;
+   }
+   .vacio {
+-    @apply border-2 border-dashed border-vino-borde px-4 py-7 text-center text-sm font-bold text-tinta-suave;
++    @apply rounded-3xl border-[1.5px] border-dashed border-rosa/60 bg-papel px-4 py-8 text-center text-sm font-semibold text-tinta-suave;
++  }
++  .pildora {
++    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition;
++  }
++  .pildora-activa {
++    @apply bg-vino text-marfil;
++  }
++  .pildora-inactiva {
++    @apply border border-vino/10 bg-marfil text-tinta hover:border-vino/25 hover:bg-vino-suave;
+   }
+ }
+ 
+@@ -152,119 +180,162 @@ body::after {
+ 
+ .disco-barra {
+   appearance: none;
+-  height: 10px;
+-  border: 2px solid var(--color-vino-borde);
++  height: 8px;
++  border: 0;
++  border-radius: 999px;
+   background: var(--color-crema-tinte);
+   cursor: pointer;
+ }
+ .disco-barra::-webkit-slider-runnable-track {
+-  height: 10px;
++  height: 8px;
++  border-radius: 999px;
+ }
+ .disco-barra::-webkit-slider-thumb {
+   appearance: none;
+-  width: 20px;
+-  height: 20px;
+-  margin-top: -7px;
+-  border: 2px solid var(--color-vino-borde);
++  width: 18px;
++  height: 18px;
++  margin-top: -5px;
++  border: 3px solid var(--color-marfil);
++  border-radius: 999px;
+   background: var(--color-vino);
+   cursor: grab;
+ }
+ .disco-barra::-moz-range-thumb {
+-  width: 20px;
+-  height: 20px;
+-  border: 2px solid var(--color-vino-borde);
++  width: 14px;
++  height: 14px;
++  border: 3px solid var(--color-marfil);
++  border-radius: 999px;
+   background: var(--color-vino);
+   cursor: grab;
+ }
+ 
+-/* Pecera: tapa = boca, peces siempre dentro del vaso. */
+-.pecera {
++/* Frasco de razones: vidrio con corazoncitos de papel */
++.frasco {
+   position: relative;
+-  width: 100%;
+-  max-width: 360px;
+-  aspect-ratio: 1 / 1.05;
++  width: min(100%, 290px);
++  aspect-ratio: 4 / 5;
+   margin-inline: auto;
+ }
+-.pecera-boca,
+-.pecera-vaso {
+-  left: 8%;
+-  width: 84%;
+-}
+-.pecera-boca {
++.frasco-tapa {
+   position: absolute;
+   top: 0;
+-  height: 20px;
+-  z-index: 2;
+-  border: 3px solid var(--color-vino-borde);
++  left: 27%;
++  width: 46%;
++  height: 10%;
++  border-radius: 14px;
+   background: var(--color-vino);
+ }
+-.pecera-vaso {
++.frasco-tapa::after {
++  content: "";
++  position: absolute;
++  inset: 34% 8% auto;
++  height: 2px;
++  border-radius: 2px;
++  background: rgb(255 253 249 / 0.25);
++}
++.frasco-listón {
++  position: absolute;
++  top: 9.5%;
++  left: 31%;
++  width: 38%;
++  height: 4%;
++  border-radius: 0 0 8px 8px;
++  background: var(--color-rosa);
++}
++.frasco-vidrio {
+   position: absolute;
+-  top: 17px;
+-  bottom: 2%;
++  top: 12.5%;
++  bottom: 0;
++  left: 5%;
++  right: 5%;
+   overflow: hidden;
+-  border: 3px solid var(--color-vino-borde);
+-  border-top: 0;
+-  border-radius: 0 0 48% 48%;
+-  background: var(--color-crema-tinte);
++  border: 2.5px solid rgb(107 29 47 / 0.28);
++  border-radius: 34% 34% 24% 24% / 16% 16% 13% 13%;
++  background: rgb(255 253 249 / 0.7);
++}
++.frasco-vidrio::before {
++  content: "";
++  position: absolute;
++  top: 12%;
++  left: 9%;
++  width: 7%;
++  height: 46%;
++  border-radius: 999px;
++  background: rgb(255 255 255 / 0.85);
++  z-index: 2;
++  pointer-events: none;
+ }
+-.pecera-pez {
++.frasco-corazon {
+   position: absolute;
+-  z-index: 1;
+   display: grid;
+   width: 44px;
+   height: 44px;
+   place-items: center;
+   padding: 0;
+-  border: 2px solid transparent;
++  border: 0;
+   background: transparent;
+-  color: var(--color-vino);
+   cursor: pointer;
+-  animation: pecera-nadar 4.6s ease-in-out infinite;
++  transform: translate(-50%, 0) rotate(var(--giro));
++  transition: transform 0.35s cubic-bezier(.34,1.56,.64,1);
++  -webkit-tap-highlight-color: transparent;
++}
++.frasco-corazon:hover,
++.frasco-corazon:focus-visible {
++  transform: translate(-50%, -4px) rotate(var(--giro)) scale(1.12);
++  outline: none;
+ }
+-.pecera-pez-rosa { color: var(--color-rosa); }
+-.pecera-pez-activo {
++.frasco-corazon[aria-pressed="true"] {
+   z-index: 3;
+-  border-color: var(--color-vino-borde);
+-  background: var(--color-vino);
+-  color: var(--color-marfil);
++  transform: translate(-50%, -10px) rotate(0deg) scale(1.3);
+ }
+-.pecera-frase {
+-  font-size: clamp(1rem, 4.5vw, 1.35rem);
+-  line-height: 1.45;
+-  overflow-wrap: anywhere;
++.frasco-corazon[aria-pressed="true"] svg {
++  animation: latido 1.4s ease-in-out infinite;
+ }
+-
+-@keyframes pecera-nadar {
+-  0%, 100% { transform: translate(-50%, -50%) translate(0, 0); }
+-  50% { transform: translate(-50%, -50%) translate(6px, -5px); }
++@keyframes latido {
++  0%, 100% { transform: scale(1); }
++  15% { transform: scale(1.14); }
++  30% { transform: scale(1); }
++  45% { transform: scale(1.08); }
+ }
+-
+-.pecera-burbuja {
++.nota {
++  position: relative;
++  margin-inline: auto;
++  max-width: 28rem;
++  border-radius: 1.25rem;
++  background: var(--color-papel);
++  border: 1px solid var(--color-borde-suave);
++  padding: 1.4rem 1.25rem 1.2rem;
++  transform: rotate(-1deg);
++  transform-origin: top center;
++  animation: desdoblar 0.55s cubic-bezier(.2,.9,.3,1.2) both;
++}
++.nota::before {
++  content: "";
+   position: absolute;
+-  border: 2px solid var(--color-vino-suave);
+-  border-radius: 999px;
+-  background: var(--color-marfil);
+-  animation: pecera-burbuja 6s linear infinite;
+-}
+-.pecera-burbuja-a { left: 18%; bottom: 12%; width: 10px; height: 10px; }
+-.pecera-burbuja-b { left: 46%; bottom: 8%; width: 14px; height: 14px; animation-delay: 1.8s; }
+-.pecera-burbuja-c { left: 70%; bottom: 16%; width: 8px; height: 8px; animation-delay: 3.2s; }
+-
+-@keyframes pecera-burbuja {
+-  0% { transform: translateY(0); }
+-  100% { transform: translateY(-140px); }
++  top: -9px;
++  left: 50%;
++  width: 64px;
++  height: 18px;
++  transform: translateX(-50%) rotate(2deg);
++  border-radius: 3px;
++  background: rgb(201 138 151 / 0.45);
++}
++@keyframes desdoblar {
++  from { opacity: 0; transform: rotate(-1deg) scaleY(0.4) translateY(-8px); }
++  to { opacity: 1; transform: rotate(-1deg) scaleY(1) translateY(0); }
+ }
+ 
+ .panel {
+   margin: auto;
+   width: min(92vw, 900px);
+   max-height: 92dvh;
+-  border: 2px solid var(--color-vino-borde);
++  border: 0;
++  border-radius: var(--radius-tarjeta);
++  overflow: hidden;
+   background: var(--color-marfil);
+   padding: 0;
+ }
+-.panel::backdrop { background: var(--color-tinta); opacity: 0.8; }
++.panel::backdrop { background: rgb(43 18 24 / 0.72); }
+ 
+ .marco {
+   width: 100%;
+@@ -291,6 +362,7 @@ body::after {
+     height: 100dvh;
+     max-height: 100dvh;
+     margin: 0;
++    border-radius: 0;
+   }
+ }
+ 
+@@ -299,5 +371,5 @@ body::after {
+   body::before, body::after { animation: none; }
+   .entrada-sitio > *, .inicio-entrada > *, .hero-polaroid { animation: none; }
+   .disco-vinilo { animation: none; }
+-  .pecera-pez, .pecera-burbuja { animation: none; }
++  .frasco-corazon, .frasco-corazon svg, .nota { animation: none; transition: none; }
+ }
+diff --git a/src/app/layout.tsx b/src/app/layout.tsx
+index 4c441e9..6b7f376 100644
+--- a/src/app/layout.tsx
++++ b/src/app/layout.tsx
+@@ -1,4 +1,7 @@
+ import type { Metadata, Viewport } from "next";
++import "@fontsource-variable/fraunces";
++import "@fontsource-variable/fraunces/wght-italic.css";
++import "@fontsource-variable/nunito";
+ import "./globals.css";
+ 
+ export const metadata: Metadata = {
+diff --git a/src/components/CuentaRegresiva.tsx b/src/components/CuentaRegresiva.tsx
+index d55b1dd..bb0139a 100644
+--- a/src/components/CuentaRegresiva.tsx
++++ b/src/components/CuentaRegresiva.tsx
+@@ -18,15 +18,15 @@ export default function CuentaRegresiva({ hasta }: { hasta: string }) {
+   }, []);
+ 
+   if (ahora !== null && objetivo - ahora <= 0) {
+-    return <p className="font-carta text-2xl text-vino">¡Llegó el día! A disfrutar juntos.</p>;
++    return <p className="font-display text-2xl italic text-vino">¡Llegó el día! A disfrutar juntos.</p>;
+   }
+ 
+   const p = partes(ahora === null ? 0 : objetivo - ahora);
+   return (
+     <div className="grid grid-cols-4 gap-[clamp(0.25rem,1vw,0.5rem)]" aria-live="off">
+       {Object.entries(p).map(([k, v]) => (
+-        <div key={k} className="min-w-0 border-2 border-vino-borde bg-crema-tinte px-0.5 py-[clamp(0.35rem,1.4vw,0.75rem)] text-center">
+-          <div className="text-[clamp(1.15rem,6.2vw,2.25rem)] font-extrabold tabular-nums leading-none text-vino">
++        <div key={k} className="caja min-w-0 bg-crema-tinte/60 px-0.5 py-[clamp(0.35rem,1.4vw,0.75rem)] text-center">
++          <div className="text-[clamp(1.15rem,6.2vw,2.25rem)] font-display font-semibold tabular-nums leading-none text-vino">
+             {ahora === null ? "–" : String(v).padStart(k === "días" ? 1 : 2, "0")}
+           </div>
+           <div className="text-[11px] font-bold uppercase tracking-wider text-tinta-suave">{k}</div>
+diff --git a/src/components/DiscoPlayer.tsx b/src/components/DiscoPlayer.tsx
+index a7f2757..6a3877e 100644
+--- a/src/components/DiscoPlayer.tsx
++++ b/src/components/DiscoPlayer.tsx
+@@ -81,8 +81,8 @@ export default function DiscoPlayer({
+   const tope = duracion || Math.max(actual, 0.1);
+ 
+   return (
+-    <article className="flex h-full min-w-0 flex-col items-center border-2 border-vino-borde bg-marfil p-4 sm:p-5">
+-      <span className="mb-3 inline-block border-2 border-vino-borde bg-vino px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-marfil">
++    <article className="caja flex h-full min-w-0 flex-col items-center p-5 sm:p-6">
++      <span className="chip mb-4">
+         {cancion.etiqueta}
+       </span>
+ 
+@@ -90,7 +90,7 @@ export default function DiscoPlayer({
+         type="button"
+         onClick={alternar}
+         aria-label={tocando ? `Pausar ${cancion.titulo}` : `Reproducir ${cancion.titulo}`}
+-        className="relative mx-auto aspect-square w-[min(68vw,240px)] cursor-pointer rounded-full border-2 border-vino-borde md:w-[min(36vw,250px)]"
++        className="relative mx-auto aspect-square w-[min(68vw,240px)] cursor-pointer rounded-full ring-4 ring-marfil outline outline-1 outline-vino/15 md:w-[min(36vw,250px)]"
+       >
+         {/* eslint-disable-next-line @next/next/no-img-element */}
+         <img
+@@ -102,7 +102,7 @@ export default function DiscoPlayer({
+         />
+       </button>
+ 
+-      <h3 className="mt-4 text-center font-bold leading-tight">{cancion.titulo}</h3>
++      <h3 className="mt-5 text-center font-display text-xl font-semibold leading-tight text-vino">{cancion.titulo}</h3>
+       <p className="text-center text-sm font-bold text-tinta-suave">{cancion.artista}</p>
+ 
+       <audio
+diff --git a/src/components/Frasco.tsx b/src/components/Frasco.tsx
+index 23e20c3..4499c9e 100644
+--- a/src/components/Frasco.tsx
++++ b/src/components/Frasco.tsx
+@@ -6,51 +6,25 @@ import { sacarRazon } from "@/app/(app)/frasco/actions";
+ 
+ export type RazonFlotante = { id: number; content: string };
+ 
+-function maxPeces(ancho: number) {
+-  if (ancho < 400) return 6;
+-  if (ancho < 768) return 8;
+-  return 12;
+-}
++/** Huecos de un montoncito de corazones, de abajo hacia arriba (left %, bottom %, giro). */
++const HUECOS: [number, number, number][] = [
++  [16, 3, -14], [33, 2, 8], [50, 3, -4], [67, 2, 12], [84, 3, -10],
++  [24, 15, 10], [41, 14, -12], [58, 15, 6], [76, 14, -8],
++  [16, 27, -6], [33, 26, 14], [50, 27, -10], [67, 26, 4], [84, 27, 10],
++  [41, 38, 6], [58, 39, -14], [24, 39, -4], [76, 38, 12],
++  [50, 50, -6],
++];
+ 
+-/** Huecos de una rejilla dentro de la elipse interior, con un desvío fijo pequeño. */
+-function huecos(n: number) {
+-  const cols = n <= 6 ? 3 : 4;
+-  const rows = Math.ceil(n / cols);
+-  return Array.from({ length: n }, (_, i) => {
+-    const col = i % cols;
+-    const row = Math.floor(i / cols);
+-    const jx = (i % 3) - 1;
+-    const jy = ((i * 2) % 3) - 1;
+-    const left = 18 + ((col + 0.5) / cols) * 64 + jx;
+-    const top = 28 + ((row + 0.5) / rows) * 42 + jy;
+-    return {
+-      left: `${Math.min(82, Math.max(18, left))}%`,
+-      top: `${Math.min(70, Math.max(28, top))}%`,
+-      delay: `${(i % 5) * 0.4}s`,
+-      dur: `${4.2 + (i % 4) * 0.45}s`,
+-      rosa: i % 2 === 1,
+-      voltea: col % 2 === 0,
+-    };
+-  });
+-}
++const COLORES = ["#6B1D2F", "#C98A97", "#8E3347", "#E3B2BC", "#A44E62"];
+ 
+-function Pez({ activo, voltea }: { activo: boolean; voltea: boolean }) {
+-  return (
+-    <svg
+-      viewBox="0 0 48 32"
+-      className={`size-11 ${voltea ? "-scale-x-100" : ""}`}
+-      aria-hidden
+-    >
+-      <path d="M10 16 1 7l2 9-2 9Z" fill="currentColor" />
+-      <ellipse cx="28" cy="16" rx="15" ry="10" fill="currentColor" stroke="#5E1929" strokeWidth="2" />
+-      <circle cx="35" cy="14" r="2.2" fill={activo ? "#6B1D2F" : "#FFFDF9"} />
+-    </svg>
+-  );
++function cupoPara(ancho: number) {
++  if (ancho < 380) return 14;
++  return HUECOS.length;
+ }
+ 
+ export default function Frasco({ razones }: { razones: RazonFlotante[] }) {
+   const [razon, setRazon] = useState<string | null | undefined>(undefined);
+-  const [cupo, setCupo] = useState(12);
++  const [cupo, setCupo] = useState(HUECOS.length);
+   const [pending, start] = useTransition();
+   const pedido = useRef(false);
+ 
+@@ -63,72 +37,81 @@ export default function Frasco({ razones }: { razones: RazonFlotante[] }) {
+   }, []);
+ 
+   useEffect(() => {
+-    const aplicar = () => setCupo(maxPeces(window.innerWidth));
++    const aplicar = () => setCupo(cupoPara(window.innerWidth));
+     aplicar();
+     window.addEventListener("resize", aplicar);
+     return () => window.removeEventListener("resize", aplicar);
+   }, []);
+ 
+   const visibles = razones.slice(0, cupo);
+-  const puestos = huecos(visibles.length);
+ 
+   return (
+     <section className="tarjeta">
+-      <h2 className="titulo-seccion mb-1"><Heart className="size-5" aria-hidden /> Frasco de razones</h2>
+-      <p className="mb-4 text-sm font-bold text-tinta-suave">Toca un pececito o saca otra: es una pecera de cosas que me gustan de ti.</p>
++      <h2 className="titulo-seccion mb-1"><Heart className="size-4" aria-hidden /> Frasco de razones</h2>
++      <p className="mb-6 text-sm text-tinta-suave">Toca un corazoncito o saca uno al azar.</p>
+ 
+-      <div className="pecera" role="group" aria-label="Pecera de razones">
+-        <div className="pecera-boca" aria-hidden />
+-        <div className="pecera-vaso">
+-          <span className="pecera-burbuja pecera-burbuja-a" aria-hidden />
+-          <span className="pecera-burbuja pecera-burbuja-b" aria-hidden />
+-          <span className="pecera-burbuja pecera-burbuja-c" aria-hidden />
+-          {visibles.length === 0 ? (
+-            <p className="absolute inset-0 grid place-items-center px-8 text-center text-sm font-bold text-tinta-suave">
+-              La pecera está vacía. Las razones se agregan en Ajustes.
+-            </p>
+-          ) : (
+-            visibles.map((r, i) => {
+-              const p = puestos[i];
+-              const activa = razon === r.content;
+-              return (
+-                <button
+-                  key={r.id}
+-                  type="button"
+-                  onClick={() => setRazon(r.content)}
+-                  aria-label={`Razón ${i + 1}`}
+-                  aria-pressed={activa}
+-                  className={`pecera-pez ${p.rosa ? "pecera-pez-rosa" : ""} ${activa ? "pecera-pez-activo" : ""}`}
+-                  style={{ left: p.left, top: p.top, animationDelay: p.delay, animationDuration: p.dur }}
+-                >
+-                  <Pez activo={activa} voltea={p.voltea} />
+-                </button>
+-              );
+-            })
+-          )}
++      <div className="grid items-center gap-6 md:grid-cols-[minmax(0,290px)_1fr]">
++        <div className="frasco" role="group" aria-label="Frasco de razones">
++          <div className="frasco-tapa" aria-hidden />
++          <div className="frasco-listón" aria-hidden />
++          <div className="frasco-vidrio">
++            {visibles.length === 0 ? (
++              <p className="absolute inset-0 grid place-items-center px-8 text-center text-sm font-semibold text-tinta-suave">
++                El frasco está vacío. Las razones se agregan en Ajustes.
++              </p>
++            ) : (
++              visibles.map((r, i) => {
++                const [left, bottom, giro] = HUECOS[i];
++                const activa = razon === r.content;
++                return (
++                  <button
++                    key={r.id}
++                    type="button"
++                    onClick={() => setRazon(r.content)}
++                    aria-label={`Razón ${i + 1}`}
++                    aria-pressed={activa}
++                    className="frasco-corazon"
++                    style={{ left: `${left}%`, bottom: `${bottom}%`, ["--giro" as string]: `${giro}deg` }}
++                  >
++                    <svg viewBox="0 0 24 24" className="size-9" aria-hidden>
++                      <path
++                        d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"
++                        fill={COLORES[i % COLORES.length]}
++                      />
++                      <path d="M12 5v15" stroke="#FFFDF9" strokeOpacity=".35" strokeWidth="1" />
++                    </svg>
++                  </button>
++                );
++              })
++            )}
++          </div>
+         </div>
+-      </div>
+ 
+-      <div className="mt-4 min-h-[4.5rem] text-center" aria-live="polite">
+-        {razon === undefined ? (
+-          <p className="font-bold text-tinta-suave">Abriendo la pecera…</p>
+-        ) : razon === null ? (
+-          <p className="text-sm font-bold text-tinta-suave">Todavía no hay razones. Agréguenlas en Ajustes.</p>
+-        ) : (
+-          <p key={razon} className="pecera-frase carta-aparece font-carta font-bold text-tinta">
+-            <span className="text-tinta-suave">Me gusta de ti que </span>
+-            {razon}
+-          </p>
+-        )}
+-      </div>
++        <div className="text-center md:text-left">
++          <div className="min-h-[7.5rem]" aria-live="polite">
++            {razon === undefined ? (
++              <p className="pt-6 text-tinta-suave">Abriendo el frasco…</p>
++            ) : razon === null ? (
++              <p className="pt-6 text-sm text-tinta-suave">Todavía no hay razones. Agréguenlas en Ajustes.</p>
++            ) : (
++              <div key={razon} className="nota text-center">
++                <p className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-rosa">Me gusta de ti que…</p>
++                <p className="font-display text-[clamp(1.2rem,4.6vw,1.55rem)] italic leading-snug text-tinta [overflow-wrap:anywhere]">
++                  {razon}
++                </p>
++              </div>
++            )}
++          </div>
+ 
+-      {razones.length > 0 && (
+-        <div className="mt-4 flex justify-center">
+-          <button type="button" onClick={sacar} disabled={pending} className="btn-claro w-full sm:w-auto">
+-            <Shuffle className="size-4" aria-hidden /> {pending ? "Buscando…" : "Sacar otra"}
+-          </button>
++          {razones.length > 0 && (
++            <div className="mt-5 flex justify-center">
++              <button type="button" onClick={sacar} disabled={pending} className="btn w-full sm:w-auto">
++                <Shuffle className="size-4" aria-hidden /> {pending ? "Buscando…" : "Sacar otro corazón"}
++              </button>
++            </div>
++          )}
+         </div>
+-      )}
++      </div>
+     </section>
+   );
+ }
+diff --git a/src/components/Nav.tsx b/src/components/Nav.tsx
+index b99c17d..0d52f95 100644
+--- a/src/components/Nav.tsx
++++ b/src/components/Nav.tsx
+@@ -17,21 +17,19 @@ const ITEMS = [
+ export default function Nav() {
+   const path = usePathname();
+   return (
+-    <nav aria-label="Secciones" className="border-2 border-vino-borde bg-marfil p-2">
+-      <ul className="grid grid-cols-2 gap-2 md:flex md:flex-wrap">
++    <nav aria-label="Secciones">
++      <ul className="flex flex-wrap justify-center gap-2">
+         {ITEMS.map(({ href, label, Icon }) => {
+           const es = href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`);
+           return (
+-            <li key={href} className="min-w-0 md:w-auto">
++            <li key={href}>
+               <Link
+                 href={href}
+                 aria-current={es ? "page" : undefined}
+-                className={`flex min-h-11 w-full items-center justify-center gap-2 border-2 border-vino-borde px-2 py-2 text-center text-sm font-bold md:w-auto md:px-3.5 ${
+-                  es ? "bg-vino text-marfil" : "bg-crema text-tinta hover:bg-vino-suave"
+-                }`}
++                className={`pildora ${es ? "pildora-activa" : "pildora-inactiva"}`}
+               >
+                 <Icon className="size-4 shrink-0" aria-hidden />
+-                <span className="min-w-0">{label}</span>
++                <span>{label}</span>
+               </Link>
+             </li>
+           );
+-- 
+2.43.0
+
