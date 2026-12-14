@@ -1,22 +1,33 @@
 import Image from "next/image";
 import Link from "next/link";
-import { eq, isNull, sql } from "drizzle-orm";
-import { CalendarHeart, Gift, Hourglass, ListChecks, Mail, Music } from "lucide-react";
+import { and, eq, isNull, sql } from "drizzle-orm";
+import { CalendarHeart, Gift, Hourglass, ListChecks, Mail, MailOpen, Music } from "lucide-react";
 import { coupons, db, letters, plans, reasons, settings } from "@/db";
 import CuentaRegresiva from "@/components/CuentaRegresiva";
 import DiscosDedicados from "@/components/DiscosDedicados";
 import Frasco from "@/components/Frasco";
 import { diasDesde, fechaHora, fechaLarga } from "@/lib/fecha";
+import { otroQuien } from "@/lib/quien";
+import { quienDelDispositivo } from "@/lib/quien-cookie";
 
 export const dynamic = "force-dynamic";
 
 export default async function InicioPage() {
-  const [[ajustes], [carta], [conteo], [cupones], razones] = await Promise.all([
+  const quien = await quienDelDispositivo();
+  const [[ajustes], [carta], [conteo], [cupones], razones, [cartitas]] = await Promise.all([
     db().select().from(settings).where(eq(settings.id, 1)),
     db().select({ openedAt: letters.openedAt }).from(letters).where(eq(letters.kind, "principal")),
     db().select({ total: sql<number>`count(*)::int`, hechos: sql<number>`count(*) filter (where ${plans.done})::int` }).from(plans),
     db().select({ n: sql<number>`count(*)::int` }).from(coupons).where(isNull(coupons.redeemedAt)),
     db().select({ id: reasons.id, content: reasons.content }).from(reasons),
+    quien
+      ? db().select({ n: sql<number>`count(*)::int` }).from(letters).where(and(
+          eq(letters.kind, "abreme"),
+          eq(letters.author, otroQuien(quien)),
+          isNull(letters.openedAt),
+          sql`length(btrim(${letters.body})) > 0`,
+        ))
+      : Promise.resolve([{ n: 0 }]),
   ]);
 
   const dias = ajustes?.togetherSince ? diasDesde(ajustes.togetherSince) : null;
@@ -53,6 +64,13 @@ export default async function InicioPage() {
             <span className="block text-lg font-bold">Tienes una carta sin abrir</span>
             <span className="text-sm opacity-90">Rubén te escribió algo. Tócala para leerla.</span>
           </span>
+        </Link>
+      )}
+
+      {(cartitas?.n ?? 0) > 0 && (
+        <Link href="/cartas" className="tarjeta flex items-center gap-3 px-4 py-3.5 text-sm font-bold text-vino">
+          <MailOpen className="size-5 shrink-0" aria-hidden />
+          <span>Tienes {cartitas!.n === 1 ? "1 cartita" : `${cartitas!.n} cartitas`} sin abrir</span>
         </Link>
       )}
 

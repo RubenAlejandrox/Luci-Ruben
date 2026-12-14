@@ -31,21 +31,21 @@ export async function guardarCarta(fd: FormData) {
   const title = texto(fd, "titulo", 100);
   if (!id || !title) return;
   await db().update(letters).set({ title, body: texto(fd, "cuerpo", 10_000) })
-    .where(and(eq(letters.id, id), eq(letters.kind, "abreme")));
-  tocar("/cartas", "/ajustes");
+    .where(and(eq(letters.id, id), eq(letters.kind, "abreme"), eq(letters.author, "ruben")));
+  tocar("/cartas", "/", "/ajustes");
 }
 
 export async function nuevaCarta(fd: FormData) {
   await requireAuth();
   const title = texto(fd, "titulo", 100);
-  if (title) await db().insert(letters).values({ kind: "abreme", title });
-  tocar("/cartas", "/ajustes");
+  if (title) await db().insert(letters).values({ kind: "abreme", title, author: "ruben" });
+  tocar("/cartas", "/", "/ajustes");
 }
 
 export async function borrarCarta(fd: FormData) {
   await requireAuth();
-  await db().delete(letters).where(and(eq(letters.id, Number(fd.get("id"))), eq(letters.kind, "abreme")));
-  tocar("/cartas", "/ajustes");
+  await db().delete(letters).where(and(eq(letters.id, Number(fd.get("id"))), eq(letters.kind, "abreme"), eq(letters.author, "ruben")));
+  tocar("/cartas", "/", "/ajustes");
 }
 
 export async function agregarRazones(fd: FormData) {

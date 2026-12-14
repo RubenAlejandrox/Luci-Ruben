@@ -23,6 +23,11 @@ create table if not exists letters (
 );
 create unique index if not exists one_main_letter on letters (kind) where kind = 'principal';
 
+-- Las cartas que ya existían quedan como de Rubén.
+alter table letters add column if not exists author text not null default 'ruben';
+
+do $$ begin if not exists (select 1 from pg_constraint where conname = 'letters_author_check' and conrelid = 'letters'::regclass) then alter table letters add constraint letters_author_check check (author in ('ruben','luci')); end if; end $$;
+
 create table if not exists plans (
   id         bigint generated always as identity primary key,
   category   text not null check (category in ('ruben','luci','pendientes','videos','fotos')),

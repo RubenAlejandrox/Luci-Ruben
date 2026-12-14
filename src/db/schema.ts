@@ -22,6 +22,7 @@ export const letters = pgTable("letters", {
   title: text("title").notNull(),
   body: text("body").notNull().default(""),
   openedAt: tz("opened_at"),
+  author: text("author", { enum: ["ruben", "luci"] }).notNull().default("ruben"),
 });
 
 export const CATEGORIES = ["ruben", "luci", "pendientes", "videos", "fotos"] as const;

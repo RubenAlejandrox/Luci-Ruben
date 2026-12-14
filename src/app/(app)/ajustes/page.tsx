@@ -1,8 +1,11 @@
-import { asc, desc, eq } from "drizzle-orm";
-import { CalendarHeart, Gift, Heart, LogOut, MailOpen, Plus, RotateCcw, Settings, X } from "lucide-react";
+import Link from "next/link";
+import { and, asc, desc, eq } from "drizzle-orm";
+import { CalendarHeart, Gift, Heart, LogOut, MailOpen, Plus, RotateCcw, Settings, User, X } from "lucide-react";
 import { coupons, db, letters, reasons, settings } from "@/db";
 import BotonEnviar from "@/components/BotonEnviar";
+import ElegirQuien from "../cartas/ElegirQuien";
 import { aInputLocal } from "@/lib/fecha";
+import { quienDelDispositivo } from "@/lib/quien-cookie";
 import * as a from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -20,9 +23,10 @@ function Bloque({ titulo, Icon, children }: { titulo: string; Icon: typeof Heart
 const btnX = "cursor-pointer p-1.5 text-tinta-suave hover:text-vino";
 
 export default async function AjustesPage() {
-  const [[aj], cartas, razones, cupones] = await Promise.all([
+  const [quien, [aj], cartas, razones, cupones] = await Promise.all([
+    quienDelDispositivo(),
     db().select().from(settings).where(eq(settings.id, 1)),
-    db().select().from(letters).where(eq(letters.kind, "abreme")).orderBy(asc(letters.id)),
+    db().select().from(letters).where(and(eq(letters.kind, "abreme"), eq(letters.author, "ruben"))).orderBy(asc(letters.id)),
     db().select().from(reasons).orderBy(desc(reasons.id)),
     db().select().from(coupons).orderBy(asc(coupons.id)),
   ]);
@@ -33,6 +37,10 @@ export default async function AjustesPage() {
         <Settings className="mt-0.5 size-5 shrink-0 text-vino" aria-hidden />
         <p className="text-sm">Aquí se edita el contenido de la página. Lo ideal es llenarlo antes de compartir el enlace.</p>
       </div>
+
+      <Bloque titulo="En este dispositivo soy" Icon={User}>
+        <ElegirQuien actual={quien} />
+      </Bloque>
 
       <Bloque titulo="Fechas" Icon={CalendarHeart}>
         <form action={a.guardarFechas} className="grid gap-3 sm:grid-cols-2">
@@ -49,6 +57,9 @@ export default async function AjustesPage() {
       </Bloque>
 
       <Bloque titulo="Cartas «ábreme cuando…»" Icon={MailOpen}>
+        <p className="mb-4 text-sm text-tinta-suave">
+          Estas son las cartas de Rubén. Luci escribe las suyas en <Link href="/cartas" className="font-bold text-vino underline">Ábreme cuando…</Link>.
+        </p>
         <div className="space-y-4">
           {cartas.map((c) => (
             <div key={c.id} className="caja p-3 sm:p-4">

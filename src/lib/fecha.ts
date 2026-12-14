@@ -22,6 +22,11 @@ export function fechaCorta(d: Date) {
   return new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", year: "numeric", timeZone: TZ }).format(d);
 }
 
+/** '13 dic' a partir de un instante. */
+export function fechaDiaMes(d: Date) {
+  return new Intl.DateTimeFormat("es-MX", { day: "numeric", month: "short", timeZone: TZ }).format(d);
+}
+
 /** 'sábado 19 de diciembre, 3:00 p.m.' */
 export function fechaHora(d: Date) {
   return new Intl.DateTimeFormat("es-MX", {
