@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { eq, isNull, sql } from "drizzle-orm";
 import { CalendarHeart, Gift, Hourglass, ListChecks, Mail, Music } from "lucide-react";
@@ -23,11 +24,13 @@ export default async function InicioPage() {
   return (
     <div className="inicio-entrada space-y-4">
       <section className="tarjeta text-center">
-        <img
+        <Image
           src="/img/luci-ruben-foto.png"
           alt="Luci y Rubén"
           width={920}
           height={612}
+          priority
+          sizes="(max-width: 640px) 92vw, 512px"
           className="hero-polaroid mx-auto h-auto w-full max-w-lg rounded-3xl"
         />
         <p className="mt-4 px-1 font-display text-lg italic text-vino sm:text-xl">

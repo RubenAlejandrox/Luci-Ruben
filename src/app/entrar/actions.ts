@@ -14,10 +14,9 @@ export type LoginState = { error?: string };
 export async function login(_prev: LoginState, formData: FormData): Promise<LoginState> {
   const password = String(formData.get("clave") ?? "").trim();
   const real = process.env.APP_PASSWORD;
-  const token = await expectedToken();
+  const [h, token] = await Promise.all([headers(), expectedToken()]);
   if (!real || !token) return { error: "Falta configurar APP_PASSWORD y SESSION_SECRET." };
 
-  const h = await headers();
   const ip = h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "local";
   const ipHash = await hashIp(ip);
   const desde = new Date(Date.now() - VENTANA_MIN * 60_000);
@@ -37,8 +36,11 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
     return { error: quedan > 0 ? `Esa no es la clave. Te quedan ${quedan} intentos.` : "Esa no es la clave." };
   }
 
-  await db().delete(loginAttempts).where(eq(loginAttempts.ipHash, ipHash));
-  (await cookies()).set(SESSION_COOKIE, token, {
+  const [, jar] = await Promise.all([
+    db().delete(loginAttempts).where(eq(loginAttempts.ipHash, ipHash)),
+    cookies(),
+  ]);
+  jar.set(SESSION_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",

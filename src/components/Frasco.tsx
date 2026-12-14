@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { Heart, Shuffle } from "lucide-react";
-import { sacarRazon } from "@/app/(app)/frasco/actions";
+import { marcarRazonMostrada } from "@/app/(app)/frasco/actions";
 
 export type RazonFlotante = { id: number; content: string };
 
@@ -22,19 +22,52 @@ function cupoPara(ancho: number) {
   return HUECOS.length;
 }
 
-export default function Frasco({ razones }: { razones: RazonFlotante[] }) {
-  const [razon, setRazon] = useState<string | null | undefined>(undefined);
-  const [cupo, setCupo] = useState(HUECOS.length);
-  const [pending, start] = useTransition();
-  const pedido = useRef(false);
+function barajar(lista: RazonFlotante[]) {
+  const copia = [...lista];
+  for (let i = copia.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copia[i], copia[j]] = [copia[j], copia[i]];
+  }
+  return copia;
+}
 
-  const sacar = () => start(async () => setRazon(await sacarRazon()));
+export default function Frasco({ razones }: { razones: RazonFlotante[] }) {
+  const mazo = useRef<RazonFlotante[]>(razones);
+  const indice = useRef(razones.length > 0 ? 1 : 0);
+  const [razon, setRazon] = useState<RazonFlotante | null>(razones[0] ?? null);
+  const [cupo, setCupo] = useState(HUECOS.length);
+  const [, start] = useTransition();
+
+  function anotar(id: number) {
+    start(() => {
+      void marcarRazonMostrada(id);
+    });
+  }
 
   useEffect(() => {
-    if (pedido.current) return;
-    pedido.current = true;
-    sacar();
+    if (razones.length === 0) return;
+    const orden = barajar(razones);
+    mazo.current = orden;
+    indice.current = 1;
+    setRazon(orden[0]);
+    anotar(orden[0].id);
+    // El sorteo es solo del cliente: en el HTML inicial va la primera razón para no desalinear la hidratación.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  function sacar() {
+    if (razones.length === 0) return;
+    if (indice.current >= mazo.current.length) {
+      let orden = barajar(razones);
+      if (orden.length > 1 && orden[0].id === razon?.id) orden = [...orden.slice(1), orden[0]];
+      mazo.current = orden;
+      indice.current = 0;
+    }
+    const elegida = mazo.current[indice.current];
+    indice.current += 1;
+    setRazon(elegida);
+    anotar(elegida.id);
+  }
 
   useEffect(() => {
     const aplicar = () => setCupo(cupoPara(window.innerWidth));
@@ -62,12 +95,15 @@ export default function Frasco({ razones }: { razones: RazonFlotante[] }) {
             ) : (
               visibles.map((r, i) => {
                 const [left, bottom, giro] = HUECOS[i];
-                const activa = razon === r.content;
+                const activa = razon?.id === r.id;
                 return (
                   <button
                     key={r.id}
                     type="button"
-                    onClick={() => setRazon(r.content)}
+                    onClick={() => {
+                      setRazon(r);
+                      anotar(r.id);
+                    }}
                     aria-label={`Razón ${i + 1}`}
                     aria-pressed={activa}
                     className="frasco-corazon"
@@ -89,15 +125,13 @@ export default function Frasco({ razones }: { razones: RazonFlotante[] }) {
 
         <div className="text-center md:text-left">
           <div className="min-h-[7.5rem]" aria-live="polite">
-            {razon === undefined ? (
-              <p className="pt-6 text-tinta-suave">Abriendo el frasco…</p>
-            ) : razon === null ? (
+            {razon === null ? (
               <p className="pt-6 text-sm text-tinta-suave">Todavía no hay razones. Agréguenlas en Ajustes.</p>
             ) : (
-              <div key={razon} className="nota text-center">
+              <div key={razon.id} className="nota text-center">
                 <p className="mb-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-rosa">Me gusta de ti que…</p>
                 <p className="font-display text-[clamp(1.2rem,4.6vw,1.55rem)] italic leading-snug text-tinta [overflow-wrap:anywhere]">
-                  {razon}
+                  {razon.content}
                 </p>
               </div>
             )}
@@ -105,8 +139,8 @@ export default function Frasco({ razones }: { razones: RazonFlotante[] }) {
 
           {razones.length > 0 && (
             <div className="mt-5 flex justify-center">
-              <button type="button" onClick={sacar} disabled={pending} className="btn w-full sm:w-auto">
-                <Shuffle className="size-4" aria-hidden /> {pending ? "Buscando…" : "Sacar otro corazón"}
+              <button type="button" onClick={sacar} className="btn w-full sm:w-auto">
+                <Shuffle className="size-4" aria-hidden /> Sacar otro corazón
               </button>
             </div>
           )}

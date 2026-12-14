@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { ExternalLink, Pause, Play, RotateCcw, RotateCw, Volume2 } from "lucide-react";
 import type { CANCIONES_DEDICADAS } from "@/content/canciones-dedicadas";
 
@@ -92,13 +93,12 @@ export default function DiscoPlayer({
         aria-label={tocando ? `Pausar ${cancion.titulo}` : `Reproducir ${cancion.titulo}`}
         className="relative mx-auto aspect-square w-[min(68vw,240px)] cursor-pointer rounded-full ring-4 ring-marfil outline outline-1 outline-vino/15 md:w-[min(36vw,250px)]"
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
+        <Image
           src={cancion.disco}
           alt=""
-          width={800}
-          height={800}
-          className={`disco-vinilo h-full w-full rounded-full object-cover ${tocando ? "girando" : ""}`}
+          fill
+          sizes="(max-width: 768px) 68vw, 250px"
+          className={`disco-vinilo rounded-full object-cover ${tocando ? "girando" : ""}`}
         />
       </button>
 
@@ -108,7 +108,7 @@ export default function DiscoPlayer({
       <audio
         ref={audio}
         src={cancion.audio}
-        preload="auto"
+        preload="none"
         onLoadedMetadata={sincronizar}
         onDurationChange={sincronizar}
         onCanPlay={sincronizar}

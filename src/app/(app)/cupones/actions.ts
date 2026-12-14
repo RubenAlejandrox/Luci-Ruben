@@ -8,5 +8,6 @@ import { requireAuth } from "@/lib/auth";
 export async function canjearCupon(id: number) {
   await requireAuth();
   await db().update(coupons).set({ redeemedAt: new Date() }).where(and(eq(coupons.id, id), isNull(coupons.redeemedAt)));
-  revalidatePath("/", "layout");
+  revalidatePath("/cupones");
+  revalidatePath("/");
 }

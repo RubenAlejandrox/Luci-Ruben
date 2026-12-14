@@ -10,7 +10,9 @@ import { deInputLocal } from "@/lib/fecha";
 import { fechaValida, texto } from "@/lib/form";
 import { SESSION_COOKIE } from "@/lib/session";
 
-const listo = () => revalidatePath("/", "layout");
+function tocar(...rutas: string[]) {
+  for (const ruta of rutas) revalidatePath(ruta);
+}
 
 export async function guardarFechas(fd: FormData) {
   await requireAuth();
@@ -20,7 +22,7 @@ export async function guardarFechas(fd: FormData) {
     nextVisit: /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(visita) ? deInputLocal(visita) : null,
   };
   await db().insert(settings).values({ id: 1, ...valores }).onConflictDoUpdate({ target: settings.id, set: valores });
-  listo();
+  tocar("/", "/ajustes");
 }
 
 export async function guardarCarta(fd: FormData) {
@@ -30,20 +32,20 @@ export async function guardarCarta(fd: FormData) {
   if (!id || !title) return;
   await db().update(letters).set({ title, body: texto(fd, "cuerpo", 10_000) })
     .where(and(eq(letters.id, id), eq(letters.kind, "abreme")));
-  listo();
+  tocar("/cartas", "/ajustes");
 }
 
 export async function nuevaCarta(fd: FormData) {
   await requireAuth();
   const title = texto(fd, "titulo", 100);
   if (title) await db().insert(letters).values({ kind: "abreme", title });
-  listo();
+  tocar("/cartas", "/ajustes");
 }
 
 export async function borrarCarta(fd: FormData) {
   await requireAuth();
   await db().delete(letters).where(and(eq(letters.id, Number(fd.get("id"))), eq(letters.kind, "abreme")));
-  listo();
+  tocar("/cartas", "/ajustes");
 }
 
 export async function agregarRazones(fd: FormData) {
@@ -53,32 +55,32 @@ export async function agregarRazones(fd: FormData) {
     .map((l) => l.trim().replace(/^me gusta de ti que\s*/i, "").slice(0, 300))
     .filter(Boolean);
   if (nuevas.length) await db().insert(reasons).values(nuevas.map((content) => ({ content })));
-  listo();
+  tocar("/", "/ajustes");
 }
 
 export async function borrarRazon(fd: FormData) {
   await requireAuth();
   await db().delete(reasons).where(eq(reasons.id, Number(fd.get("id"))));
-  listo();
+  tocar("/", "/ajustes");
 }
 
 export async function agregarCupon(fd: FormData) {
   await requireAuth();
   const title = texto(fd, "titulo", 80);
   if (title) await db().insert(coupons).values({ title });
-  listo();
+  tocar("/cupones", "/", "/ajustes");
 }
 
 export async function borrarCupon(fd: FormData) {
   await requireAuth();
   await db().delete(coupons).where(eq(coupons.id, Number(fd.get("id"))));
-  listo();
+  tocar("/cupones", "/", "/ajustes");
 }
 
 export async function reactivarCupon(fd: FormData) {
   await requireAuth();
   await db().update(coupons).set({ redeemedAt: null }).where(eq(coupons.id, Number(fd.get("id"))));
-  listo();
+  tocar("/cupones", "/", "/ajustes");
 }
 
 export async function cerrarSesion() {
