@@ -61,6 +61,11 @@ create table if not exists reasons (
   last_shown_at timestamptz
 );
 
+-- Las razones que ya existían quedan como de Rubén.
+alter table reasons add column if not exists author text not null default 'ruben';
+
+do $$ begin if not exists (select 1 from pg_constraint where conname = 'reasons_author_check' and conrelid = 'reasons'::regclass) then alter table reasons add constraint reasons_author_check check (author in ('ruben','luci')); end if; end $$;
+
 create table if not exists coupons (
   id          bigint generated always as identity primary key,
   title       text not null,

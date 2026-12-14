@@ -5,6 +5,7 @@ import { coupons, db, letters, reasons, settings } from "@/db";
 import BotonEnviar from "@/components/BotonEnviar";
 import ElegirQuien from "../cartas/ElegirQuien";
 import { aInputLocal } from "@/lib/fecha";
+import { nombreQuien, otroQuien } from "@/lib/quien";
 import { quienDelDispositivo } from "@/lib/quien-cookie";
 import * as a from "./actions";
 
@@ -23,11 +24,13 @@ function Bloque({ titulo, Icon, children }: { titulo: string; Icon: typeof Heart
 const btnX = "cursor-pointer p-1.5 text-tinta-suave hover:text-vino";
 
 export default async function AjustesPage() {
-  const [quien, [aj], cartas, razones, cupones] = await Promise.all([
-    quienDelDispositivo(),
+  const quien = await quienDelDispositivo();
+  const [[aj], cartas, razones, cupones] = await Promise.all([
     db().select().from(settings).where(eq(settings.id, 1)),
     db().select().from(letters).where(and(eq(letters.kind, "abreme"), eq(letters.author, "ruben"))).orderBy(asc(letters.id)),
-    db().select().from(reasons).orderBy(desc(reasons.id)),
+    quien
+      ? db().select().from(reasons).where(eq(reasons.author, quien)).orderBy(desc(reasons.id))
+      : Promise.resolve([]),
     db().select().from(coupons).orderBy(asc(coupons.id)),
   ]);
 
@@ -86,7 +89,9 @@ export default async function AjustesPage() {
         </div>
       </Bloque>
 
-      <Bloque titulo={`Frasco de razones (${razones.length})`} Icon={Heart}>
+      <Bloque titulo={quien ? `Mi frasco para ${nombreQuien(otroQuien(quien))} (${razones.length})` : "Frasco de razones"} Icon={Heart}>
+        {!quien ? <p className="text-sm text-tinta-suave">Elige quién eres en este dispositivo para ver tu frasco.</p> : (
+        <>
         <form action={a.agregarRazones} className="mb-4 space-y-2">
           <label className="etiqueta" htmlFor="razones">Una por renglón, completando «Me gusta de ti que…»</label>
           <textarea id="razones" name="razones" rows={4} className="campo resize-y" placeholder={"siempre me escuchas\nte ríes con los ojos"} />
@@ -102,6 +107,8 @@ export default async function AjustesPage() {
               </li>
             ))}
           </ul>
+        )}
+        </>
         )}
       </Bloque>
 

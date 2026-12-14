@@ -58,6 +58,7 @@ export const reasons = pgTable("reasons", {
   id: id(),
   content: text("content").notNull(),
   lastShownAt: tz("last_shown_at"),
+  author: text("author", { enum: ["ruben", "luci"] }).notNull().default("ruben"),
 });
 
 export const coupons = pgTable("coupons", {

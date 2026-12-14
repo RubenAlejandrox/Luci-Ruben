@@ -8,6 +8,7 @@ import { coupons, db, letters, reasons, settings } from "@/db";
 import { requireAuth } from "@/lib/auth";
 import { deInputLocal } from "@/lib/fecha";
 import { fechaValida, texto } from "@/lib/form";
+import { quienDelDispositivo } from "@/lib/quien-cookie";
 import { SESSION_COOKIE } from "@/lib/session";
 
 function tocar(...rutas: string[]) {
@@ -50,17 +51,21 @@ export async function borrarCarta(fd: FormData) {
 
 export async function agregarRazones(fd: FormData) {
   await requireAuth();
+  const quien = await quienDelDispositivo();
+  if (!quien) return;
   const nuevas = String(fd.get("razones") ?? "")
     .split("\n")
     .map((l) => l.trim().replace(/^me gusta de ti que\s*/i, "").slice(0, 300))
     .filter(Boolean);
-  if (nuevas.length) await db().insert(reasons).values(nuevas.map((content) => ({ content })));
+  if (nuevas.length) await db().insert(reasons).values(nuevas.map((content) => ({ content, author: quien })));
   tocar("/", "/ajustes");
 }
 
 export async function borrarRazon(fd: FormData) {
   await requireAuth();
-  await db().delete(reasons).where(eq(reasons.id, Number(fd.get("id"))));
+  const quien = await quienDelDispositivo();
+  if (!quien) return;
+  await db().delete(reasons).where(and(eq(reasons.id, Number(fd.get("id"))), eq(reasons.author, quien)));
   tocar("/", "/ajustes");
 }
 

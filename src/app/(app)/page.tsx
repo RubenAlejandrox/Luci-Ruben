@@ -1,11 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { and, eq, isNull, sql } from "drizzle-orm";
-import { CalendarHeart, Gift, Hourglass, ListChecks, Mail, MailOpen, Music } from "lucide-react";
+import { CalendarHeart, Gift, Heart, Hourglass, ListChecks, Mail, MailOpen, Music } from "lucide-react";
 import { coupons, db, letters, plans, reasons, settings } from "@/db";
 import CuentaRegresiva from "@/components/CuentaRegresiva";
 import DiscosDedicados from "@/components/DiscosDedicados";
 import Frasco from "@/components/Frasco";
+import ElegirQuien from "./cartas/ElegirQuien";
 import { diasDesde, fechaHora, fechaLarga } from "@/lib/fecha";
 import { otroQuien } from "@/lib/quien";
 import { quienDelDispositivo } from "@/lib/quien-cookie";
@@ -19,7 +20,7 @@ export default async function InicioPage() {
     db().select({ openedAt: letters.openedAt }).from(letters).where(eq(letters.kind, "principal")),
     db().select({ total: sql<number>`count(*)::int`, hechos: sql<number>`count(*) filter (where ${plans.done})::int` }).from(plans),
     db().select({ n: sql<number>`count(*)::int` }).from(coupons).where(isNull(coupons.redeemedAt)),
-    db().select({ id: reasons.id, content: reasons.content }).from(reasons),
+    db().select({ id: reasons.id, content: reasons.content, author: reasons.author }).from(reasons),
     quien
       ? db().select({ n: sql<number>`count(*)::int` }).from(letters).where(and(
           eq(letters.kind, "abreme"),
@@ -113,7 +114,13 @@ export default async function InicioPage() {
         </section>
       </div>
 
-      <Frasco razones={razones} />
+      {quien ? <Frasco razones={razones} quien={quien} /> : (
+        <section className="tarjeta">
+          <h2 className="titulo-seccion mb-1"><Heart className="size-4" aria-hidden /> Frasco de razones</h2>
+          <p className="mb-5 text-sm text-tinta-suave">Dime quién eres en este dispositivo para ver tu frasco.</p>
+          <ElegirQuien actual={null} grande />
+        </section>
+      )}
     </div>
   );
 }

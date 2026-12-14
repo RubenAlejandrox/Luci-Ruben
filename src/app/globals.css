@@ -272,6 +272,8 @@ body::after {
   border-radius: 0 0 8px 8px;
   background: var(--color-rosa);
 }
+.frasco-de-luci .frasco-tapa { background: #C98A97; }
+.frasco-de-luci .frasco-listón { background: var(--color-vino); }
 .frasco-vidrio {
   position: absolute;
   top: 12.5%;
@@ -320,6 +322,13 @@ body::after {
 }
 .frasco-corazon[aria-pressed="true"] svg {
   animation: latido 1.4s ease-in-out infinite;
+}
+.frasco-corazon-nuevo {
+  animation: corazon-cae 0.55s cubic-bezier(.2, .8, .2, 1) both;
+}
+@keyframes corazon-cae {
+  from { opacity: 0; transform: translate(-50%, -72px) rotate(var(--giro)); }
+  to { opacity: 1; transform: translate(-50%, 0) rotate(var(--giro)); }
 }
 @keyframes latido {
   0%, 100% { transform: scale(1); }
@@ -409,5 +418,5 @@ body::after {
   body::before, body::after { animation: none; }
   .entrada-sitio > *, .inicio-entrada > *, .hero-polaroid { animation: none; }
   .disco-vinilo { animation: none; }
-  .frasco-corazon, .frasco-corazon svg, .nota, .login-ilustracion { animation: none; transition: none; }
+  .frasco-corazon, .frasco-corazon svg, .frasco-corazon-nuevo, .nota, .login-ilustracion { animation: none; transition: none; }
 }
