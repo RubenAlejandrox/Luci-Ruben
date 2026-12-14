@@ -81,8 +81,8 @@ export default function DiscoPlayer({
   const tope = duracion || Math.max(actual, 0.1);
 
   return (
-    <article className="flex h-full min-w-0 flex-col items-center border-2 border-vino-borde bg-marfil p-4 sm:p-5">
-      <span className="mb-3 inline-block border-2 border-vino-borde bg-vino px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-marfil">
+    <article className="caja flex h-full min-w-0 flex-col items-center p-5 sm:p-6">
+      <span className="chip mb-4">
         {cancion.etiqueta}
       </span>
 
@@ -90,7 +90,7 @@ export default function DiscoPlayer({
         type="button"
         onClick={alternar}
         aria-label={tocando ? `Pausar ${cancion.titulo}` : `Reproducir ${cancion.titulo}`}
-        className="relative mx-auto aspect-square w-[min(68vw,240px)] cursor-pointer rounded-full border-2 border-vino-borde md:w-[min(36vw,250px)]"
+        className="relative mx-auto aspect-square w-[min(68vw,240px)] cursor-pointer rounded-full ring-4 ring-marfil outline outline-1 outline-vino/15 md:w-[min(36vw,250px)]"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
@@ -102,7 +102,7 @@ export default function DiscoPlayer({
         />
       </button>
 
-      <h3 className="mt-4 text-center font-bold leading-tight">{cancion.titulo}</h3>
+      <h3 className="mt-5 text-center font-display text-xl font-semibold leading-tight text-vino">{cancion.titulo}</h3>
       <p className="text-center text-sm font-bold text-tinta-suave">{cancion.artista}</p>
 
       <audio

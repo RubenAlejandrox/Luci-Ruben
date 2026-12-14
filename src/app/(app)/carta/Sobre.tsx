@@ -31,14 +31,14 @@ export default function Sobre({ id, texto, abierta }: { id: number | null; texto
         type="button"
         onClick={abrir}
         aria-label="Abrir la carta"
-        className={`group relative aspect-[3/2] ${abriendo ? "sobre-abierto" : ""} w-full max-w-md cursor-pointer border-2 border-vino-borde bg-vino [perspective:800px]`}
+        className={`group relative aspect-[3/2] ${abriendo ? "sobre-abierto" : ""} w-full max-w-md cursor-pointer overflow-hidden rounded-3xl bg-vino [perspective:800px]`}
       >
         {/* cuerpo del sobre */}
         <span className="absolute inset-x-0 bottom-0 h-1/2 bg-vino-borde [clip-path:polygon(0_100%,50%_0,100%_100%)]" aria-hidden />
         {/* solapa */}
         <span className="sobre-solapa absolute inset-x-0 top-0 h-full bg-vino-hover" aria-hidden />
         {/* sello */}
-        <span className="absolute left-1/2 top-[52%] flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center border-2 border-vino-borde bg-marfil text-vino transition-transform group-hover:scale-110">
+        <span className="absolute left-1/2 top-[52%] flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-marfil ring-4 ring-rosa/40 text-vino transition-transform group-hover:scale-110">
           <Heart className="size-8 fill-current" aria-hidden />
         </span>
       </button>

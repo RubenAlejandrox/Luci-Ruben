@@ -20,7 +20,7 @@ export default function Galeria({ fotos, fechas }: { fotos: Photo[]; fechas: Rec
       <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
         {fotos.map((f) => (
           <li key={f.id}>
-            <button type="button" onClick={() => abrir(f)} className="block w-full cursor-pointer border-2 border-vino-borde bg-marfil p-1.5 pb-2 text-left hover:bg-vino-suave">
+            <button type="button" onClick={() => abrir(f)} className="block w-full cursor-pointer rounded-2xl border border-borde-suave bg-marfil p-2 pb-2.5 text-left transition hover:-translate-y-0.5 hover:border-vino/25">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={f.url} alt={f.caption ?? "Foto de Luci y Rubén"} loading="lazy" className="aspect-square w-full object-cover" />
               {f.caption && <span className="mt-1.5 line-clamp-2 block font-carta text-sm leading-snug">{f.caption}</span>}
@@ -33,7 +33,7 @@ export default function Galeria({ fotos, fechas }: { fotos: Photo[]; fechas: Rec
       <dialog ref={dialogo} onClose={() => setActual(null)} className="panel">
         {actual && (
           <div className="flex h-full max-h-[100dvh] flex-col md:max-h-[92dvh]">
-            <div className="flex shrink-0 items-center justify-between gap-3 border-b-2 border-vino-borde p-3">
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-borde-suave p-3">
               <div className="min-w-0">
                 {actual.caption && <p className="font-carta font-bold">{actual.caption}</p>}
                 {fechas[actual.id] && <p className="text-xs font-bold text-tinta-suave">{fechas[actual.id]}</p>}

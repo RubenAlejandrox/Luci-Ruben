@@ -28,15 +28,15 @@ export default async function InicioPage() {
           alt="Luci y Rubén"
           width={920}
           height={612}
-          className="hero-polaroid mx-auto h-auto w-full max-w-lg"
+          className="hero-polaroid mx-auto h-auto w-full max-w-lg rounded-3xl"
         />
-        <p className="mt-3 px-1 font-carta text-base font-bold text-vino sm:text-xl">
+        <p className="mt-4 px-1 font-display text-lg italic text-vino sm:text-xl">
           Juntos desde: 26 de noviembre del 2026
         </p>
       </section>
 
       <section className="tarjeta">
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-2 border-b-2 border-borde-suave pb-3">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-2 border-b border-borde-suave pb-3">
           <h2 className="titulo-seccion"><Music className="size-5 shrink-0" aria-hidden /> Nuestras canciones</h2>
           <Link href="/canciones" className="text-sm font-bold text-vino hover:underline">Ver todas</Link>
         </div>
@@ -44,7 +44,7 @@ export default async function InicioPage() {
       </section>
 
       {carta && !carta.openedAt && (
-        <Link href="/carta" className="tarjeta flex items-center gap-3 bg-vino text-marfil hover:bg-vino-hover sm:gap-4">
+        <Link href="/carta" className="tarjeta flex items-center gap-3 border-0 bg-vino text-marfil hover:bg-vino-hover sm:gap-4">
           <Mail className="size-8 shrink-0" aria-hidden />
           <span>
             <span className="block text-lg font-bold">Tienes una carta sin abrir</span>
@@ -70,7 +70,7 @@ export default async function InicioPage() {
           <h2 className="titulo-seccion mb-2"><CalendarHeart className="size-5" aria-hidden /> Juntos</h2>
           {dias !== null && dias >= 0 ? (
             <>
-              <p className="text-4xl font-extrabold text-vino tabular-nums">{dias.toLocaleString("es-MX")} <span className="text-lg font-bold">días</span></p>
+              <p className="font-display text-5xl font-semibold text-vino tabular-nums">{dias.toLocaleString("es-MX")} <span className="text-lg font-bold">días</span></p>
               <p className="text-sm text-tinta-suave">desde el {fechaLarga(ajustes!.togetherSince!)}</p>
             </>
           ) : (
@@ -79,14 +79,14 @@ export default async function InicioPage() {
         </section>
 
         <section className="tarjeta grid grid-cols-2 gap-3">
-          <Link href="/planes" className="border-2 border-vino-borde bg-crema-tinte p-3 hover:bg-vino-suave">
+          <Link href="/planes" className="caja p-4 transition hover:border-vino/25 hover:bg-vino-suave">
             <ListChecks className="mb-1 size-5 text-vino" aria-hidden />
-            <span className="block text-2xl font-extrabold text-vino tabular-nums">{conteo?.hechos ?? 0}/{conteo?.total ?? 0}</span>
+            <span className="block font-display text-3xl font-semibold text-vino tabular-nums">{conteo?.hechos ?? 0}/{conteo?.total ?? 0}</span>
             <span className="text-xs font-bold text-tinta-suave">planes cumplidos</span>
           </Link>
-          <Link href="/cupones" className="border-2 border-vino-borde bg-crema-tinte p-3 hover:bg-vino-suave">
+          <Link href="/cupones" className="caja p-4 transition hover:border-vino/25 hover:bg-vino-suave">
             <Gift className="mb-1 size-5 text-vino" aria-hidden />
-            <span className="block text-2xl font-extrabold text-vino tabular-nums">{cupones?.n ?? 0}</span>
+            <span className="block font-display text-3xl font-semibold text-vino tabular-nums">{cupones?.n ?? 0}</span>
             <span className="text-xs font-bold text-tinta-suave">cupones por usar</span>
           </Link>
         </section>

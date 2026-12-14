@@ -51,8 +51,8 @@ export default function SubirFoto() {
   }
 
   return (
-    <form ref={form} action={enviar} className="space-y-3 border-2 border-vino-borde bg-crema p-4">
-      <label className="flex min-h-40 cursor-pointer items-center justify-center border-2 border-dashed border-vino-borde bg-marfil">
+    <form ref={form} action={enviar} className="caja space-y-4 p-4 sm:p-5">
+      <label className="flex min-h-40 cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-[1.5px] border-dashed border-rosa/70 bg-marfil">
         {vista ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={vista} alt="Vista previa" className="max-h-64 object-contain" />

@@ -14,8 +14,14 @@
   --color-vino-suave: #F5E6EA;
   --color-rosa: #C98A97;
 
-  --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-carta: Georgia, "Iowan Old Style", "Palatino Linotype", "Times New Roman", serif;
+  --color-rosa-claro: #EFD3D9;
+  --color-papel: #FBF5EE;
+
+  --font-sans: "Nunito Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: "Fraunces Variable", Georgia, "Times New Roman", serif;
+  --font-carta: "Fraunces Variable", Georgia, "Iowan Old Style", serif;
+
+  --radius-tarjeta: 1.75rem;
 }
 
 html, body {
@@ -26,7 +32,7 @@ body {
   background-color: #F6EFE6;
   color: var(--color-tinta);
   font-family: var(--font-sans);
-  font-weight: 700;
+  font-weight: 500;
   line-height: 1.5;
   isolation: isolate;
 }
@@ -64,28 +70,50 @@ body::after {
   to { background-position: -190px -190px; }
 }
 
-/* Componentes flat 2D: bordes sólidos, sin sombras ni degradados */
+/* Componentes: suaves, redondeados, sin bordes duros */
 @layer components {
   .tarjeta {
-    @apply min-w-0 border-2 border-vino-borde bg-marfil p-4 sm:p-6;
+    @apply min-w-0 rounded-[var(--radius-tarjeta)] border border-vino/10 bg-marfil p-5 sm:p-7;
+    box-shadow: 0 1px 0 rgb(107 29 47 / 0.04), 0 22px 44px -32px rgb(94 25 41 / 0.45);
+  }
+  .caja {
+    @apply rounded-2xl border border-borde-suave/80 bg-papel;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full bg-vino-suave px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-vino;
   }
   .btn {
-    @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border-2 border-vino-borde bg-vino px-4 py-2.5 text-sm font-bold text-marfil hover:bg-vino-hover disabled:opacity-60 cursor-pointer;
+    @apply inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-vino px-5 py-2.5 text-sm font-bold text-marfil transition hover:bg-vino-hover active:scale-[0.98] disabled:opacity-60;
   }
   .btn-claro {
-    @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 border-2 border-vino-borde bg-marfil px-4 py-2.5 text-sm font-bold text-tinta hover:bg-vino-suave disabled:opacity-60 cursor-pointer;
+    @apply inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-vino/20 bg-marfil px-5 py-2.5 text-sm font-bold text-vino transition hover:border-vino/40 hover:bg-vino-suave active:scale-[0.98] disabled:opacity-60;
+  }
+  .btn-icono {
+    @apply grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-tinta-suave transition hover:bg-vino-suave hover:text-vino;
   }
   .campo {
-    @apply w-full border-2 border-vino-borde bg-marfil px-3.5 py-2.5 text-base font-bold text-tinta outline-none focus:bg-crema placeholder:text-tinta-suave/70;
+    @apply w-full rounded-2xl border border-borde-suave bg-papel px-4 py-3 text-base font-medium text-tinta outline-none transition placeholder:text-tinta-suave/60 focus:border-vino/40 focus:bg-marfil focus:ring-4 focus:ring-vino/10;
   }
   .etiqueta {
-    @apply mb-1 block text-xs font-bold uppercase tracking-wider text-tinta-suave;
+    @apply mb-1.5 block text-[11px] font-bold uppercase tracking-[0.14em] text-tinta-suave;
   }
   .titulo-seccion {
-    @apply flex flex-wrap items-center gap-2 text-lg font-bold text-vino sm:gap-2.5 sm:text-xl;
+    @apply flex flex-wrap items-center gap-2.5 font-display text-[1.45rem] font-semibold leading-tight tracking-tight text-vino sm:text-[1.65rem];
+  }
+  .titulo-seccion > svg {
+    @apply box-content size-4 shrink-0 rounded-full bg-vino-suave p-2;
   }
   .vacio {
-    @apply border-2 border-dashed border-vino-borde px-4 py-7 text-center text-sm font-bold text-tinta-suave;
+    @apply rounded-3xl border-[1.5px] border-dashed border-rosa/60 bg-papel px-4 py-8 text-center text-sm font-semibold text-tinta-suave;
+  }
+  .pildora {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-bold transition;
+  }
+  .pildora-activa {
+    @apply bg-vino text-marfil;
+  }
+  .pildora-inactiva {
+    @apply border border-vino/10 bg-marfil text-tinta hover:border-vino/25 hover:bg-vino-suave;
   }
 }
 
@@ -152,119 +180,162 @@ body::after {
 
 .disco-barra {
   appearance: none;
-  height: 10px;
-  border: 2px solid var(--color-vino-borde);
+  height: 8px;
+  border: 0;
+  border-radius: 999px;
   background: var(--color-crema-tinte);
   cursor: pointer;
 }
 .disco-barra::-webkit-slider-runnable-track {
-  height: 10px;
+  height: 8px;
+  border-radius: 999px;
 }
 .disco-barra::-webkit-slider-thumb {
   appearance: none;
-  width: 20px;
-  height: 20px;
-  margin-top: -7px;
-  border: 2px solid var(--color-vino-borde);
+  width: 18px;
+  height: 18px;
+  margin-top: -5px;
+  border: 3px solid var(--color-marfil);
+  border-radius: 999px;
   background: var(--color-vino);
   cursor: grab;
 }
 .disco-barra::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
-  border: 2px solid var(--color-vino-borde);
+  width: 14px;
+  height: 14px;
+  border: 3px solid var(--color-marfil);
+  border-radius: 999px;
   background: var(--color-vino);
   cursor: grab;
 }
 
-/* Pecera: tapa = boca, peces siempre dentro del vaso. */
-.pecera {
+/* Frasco de razones: vidrio con corazoncitos de papel */
+.frasco {
   position: relative;
-  width: 100%;
-  max-width: 360px;
-  aspect-ratio: 1 / 1.05;
+  width: min(100%, 290px);
+  aspect-ratio: 4 / 5;
   margin-inline: auto;
 }
-.pecera-boca,
-.pecera-vaso {
-  left: 8%;
-  width: 84%;
-}
-.pecera-boca {
+.frasco-tapa {
   position: absolute;
   top: 0;
-  height: 20px;
-  z-index: 2;
-  border: 3px solid var(--color-vino-borde);
+  left: 27%;
+  width: 46%;
+  height: 10%;
+  border-radius: 14px;
   background: var(--color-vino);
 }
-.pecera-vaso {
+.frasco-tapa::after {
+  content: "";
   position: absolute;
-  top: 17px;
-  bottom: 2%;
-  overflow: hidden;
-  border: 3px solid var(--color-vino-borde);
-  border-top: 0;
-  border-radius: 0 0 48% 48%;
-  background: var(--color-crema-tinte);
+  inset: 34% 8% auto;
+  height: 2px;
+  border-radius: 2px;
+  background: rgb(255 253 249 / 0.25);
 }
-.pecera-pez {
+.frasco-listón {
   position: absolute;
-  z-index: 1;
+  top: 9.5%;
+  left: 31%;
+  width: 38%;
+  height: 4%;
+  border-radius: 0 0 8px 8px;
+  background: var(--color-rosa);
+}
+.frasco-vidrio {
+  position: absolute;
+  top: 12.5%;
+  bottom: 0;
+  left: 5%;
+  right: 5%;
+  overflow: hidden;
+  border: 2.5px solid rgb(107 29 47 / 0.28);
+  border-radius: 34% 34% 24% 24% / 16% 16% 13% 13%;
+  background: rgb(255 253 249 / 0.7);
+}
+.frasco-vidrio::before {
+  content: "";
+  position: absolute;
+  top: 12%;
+  left: 9%;
+  width: 7%;
+  height: 46%;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.85);
+  z-index: 2;
+  pointer-events: none;
+}
+.frasco-corazon {
+  position: absolute;
   display: grid;
   width: 44px;
   height: 44px;
   place-items: center;
   padding: 0;
-  border: 2px solid transparent;
+  border: 0;
   background: transparent;
-  color: var(--color-vino);
   cursor: pointer;
-  animation: pecera-nadar 4.6s ease-in-out infinite;
+  transform: translate(-50%, 0) rotate(var(--giro));
+  transition: transform 0.35s cubic-bezier(.34,1.56,.64,1);
+  -webkit-tap-highlight-color: transparent;
 }
-.pecera-pez-rosa { color: var(--color-rosa); }
-.pecera-pez-activo {
+.frasco-corazon:hover,
+.frasco-corazon:focus-visible {
+  transform: translate(-50%, -4px) rotate(var(--giro)) scale(1.12);
+  outline: none;
+}
+.frasco-corazon[aria-pressed="true"] {
   z-index: 3;
-  border-color: var(--color-vino-borde);
-  background: var(--color-vino);
-  color: var(--color-marfil);
+  transform: translate(-50%, -10px) rotate(0deg) scale(1.3);
 }
-.pecera-frase {
-  font-size: clamp(1rem, 4.5vw, 1.35rem);
-  line-height: 1.45;
-  overflow-wrap: anywhere;
+.frasco-corazon[aria-pressed="true"] svg {
+  animation: latido 1.4s ease-in-out infinite;
 }
-
-@keyframes pecera-nadar {
-  0%, 100% { transform: translate(-50%, -50%) translate(0, 0); }
-  50% { transform: translate(-50%, -50%) translate(6px, -5px); }
+@keyframes latido {
+  0%, 100% { transform: scale(1); }
+  15% { transform: scale(1.14); }
+  30% { transform: scale(1); }
+  45% { transform: scale(1.08); }
 }
-
-.pecera-burbuja {
+.nota {
+  position: relative;
+  margin-inline: auto;
+  max-width: 28rem;
+  border-radius: 1.25rem;
+  background: var(--color-papel);
+  border: 1px solid var(--color-borde-suave);
+  padding: 1.4rem 1.25rem 1.2rem;
+  transform: rotate(-1deg);
+  transform-origin: top center;
+  animation: desdoblar 0.55s cubic-bezier(.2,.9,.3,1.2) both;
+}
+.nota::before {
+  content: "";
   position: absolute;
-  border: 2px solid var(--color-vino-suave);
-  border-radius: 999px;
-  background: var(--color-marfil);
-  animation: pecera-burbuja 6s linear infinite;
+  top: -9px;
+  left: 50%;
+  width: 64px;
+  height: 18px;
+  transform: translateX(-50%) rotate(2deg);
+  border-radius: 3px;
+  background: rgb(201 138 151 / 0.45);
 }
-.pecera-burbuja-a { left: 18%; bottom: 12%; width: 10px; height: 10px; }
-.pecera-burbuja-b { left: 46%; bottom: 8%; width: 14px; height: 14px; animation-delay: 1.8s; }
-.pecera-burbuja-c { left: 70%; bottom: 16%; width: 8px; height: 8px; animation-delay: 3.2s; }
-
-@keyframes pecera-burbuja {
-  0% { transform: translateY(0); }
-  100% { transform: translateY(-140px); }
+@keyframes desdoblar {
+  from { opacity: 0; transform: rotate(-1deg) scaleY(0.4) translateY(-8px); }
+  to { opacity: 1; transform: rotate(-1deg) scaleY(1) translateY(0); }
 }
 
 .panel {
   margin: auto;
   width: min(92vw, 900px);
   max-height: 92dvh;
-  border: 2px solid var(--color-vino-borde);
+  border: 0;
+  border-radius: var(--radius-tarjeta);
+  overflow: hidden;
   background: var(--color-marfil);
   padding: 0;
 }
-.panel::backdrop { background: var(--color-tinta); opacity: 0.8; }
+.panel::backdrop { background: rgb(43 18 24 / 0.72); }
 
 .marco {
   width: 100%;
@@ -291,6 +362,7 @@ body::after {
     height: 100dvh;
     max-height: 100dvh;
     margin: 0;
+    border-radius: 0;
   }
 }
 
@@ -299,5 +371,5 @@ body::after {
   body::before, body::after { animation: none; }
   .entrada-sitio > *, .inicio-entrada > *, .hero-polaroid { animation: none; }
   .disco-vinilo { animation: none; }
-  .pecera-pez, .pecera-burbuja { animation: none; }
+  .frasco-corazon, .frasco-corazon svg, .nota { animation: none; transition: none; }
 }

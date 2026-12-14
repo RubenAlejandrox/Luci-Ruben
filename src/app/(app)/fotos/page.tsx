@@ -15,7 +15,7 @@ export default async function FotosPage() {
 
   return (
     <section className="tarjeta">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b-2 border-borde-suave pb-3.5">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-borde-suave pb-3.5">
         <h2 className="titulo-seccion"><Camera className="size-5" aria-hidden /> Nuestras fotos</h2>
         <span className="text-sm text-tinta-suave">{fotos.length} {fotos.length === 1 ? "foto" : "fotos"}</span>
       </div>

@@ -18,12 +18,12 @@ export default function NuevaCancion() {
   }
 
   return (
-    <form ref={form} action={accion} className="space-y-3 border-2 border-vino-borde bg-crema p-4">
+    <form ref={form} action={accion} className="caja space-y-4 p-4 sm:p-5">
       <fieldset>
         <legend className="etiqueta">¿Quién la dedica?</legend>
         <div className="grid grid-cols-2 gap-2">
           {[["ruben", "Rubén → Luci"], ["luci", "Luci → Rubén"]].map(([v, l]) => (
-            <label key={v} className="flex cursor-pointer items-center gap-2 border-2 border-vino-borde bg-marfil px-3 py-2.5 text-sm font-bold has-[:checked]:bg-vino has-[:checked]:text-marfil">
+            <label key={v} className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border border-vino/15 bg-marfil px-3 py-2.5 text-sm font-bold has-[:checked]:bg-vino has-[:checked]:text-marfil">
               <input type="radio" name="quien" value={v} required className="accent-vino" /> {l}
             </label>
           ))}

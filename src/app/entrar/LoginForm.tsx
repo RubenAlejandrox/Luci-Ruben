@@ -22,7 +22,7 @@ export default function LoginForm() {
         />
       </div>
       {state.error && (
-        <p role="alert" className="border-[1.5px] border-vino-borde bg-vino-suave px-3 py-2 text-sm text-vino">
+        <p role="alert" className="rounded-2xl bg-vino-suave px-4 py-2.5 text-sm font-semibold text-vino">
           {state.error}
         </p>
       )}

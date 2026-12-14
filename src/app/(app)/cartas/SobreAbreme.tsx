@@ -19,13 +19,13 @@ export default function SobreAbreme({ carta, abiertaEl }: { carta: Letter; abier
   return (
     <>
       <button type="button" onClick={abrir}
-        className={`flex w-full cursor-pointer items-center gap-4 border-2 border-vino-borde p-4 text-left ${
-          carta.openedAt ? "bg-marfil hover:bg-vino-suave" : "bg-vino text-marfil hover:bg-vino-hover"}`}>
-        <span className={`flex size-12 shrink-0 items-center justify-center border-2 border-vino-borde ${carta.openedAt ? "bg-vino-suave text-vino" : "bg-marfil text-vino"}`}>
+        className={`flex w-full cursor-pointer items-center gap-4 rounded-3xl border p-4 text-left transition ${
+          carta.openedAt ? "border-borde-suave bg-papel hover:bg-vino-suave" : "border-transparent bg-vino text-marfil hover:bg-vino-hover"}`}>
+        <span className={`flex size-12 shrink-0 items-center justify-center rounded-full ${carta.openedAt ? "bg-vino-suave text-vino" : "bg-marfil text-vino"}`}>
           <Heart className="size-6 fill-current" aria-hidden />
         </span>
         <span>
-          <span className="block font-carta text-lg">Ábreme… {carta.title.charAt(0).toLowerCase() + carta.title.slice(1)}</span>
+          <span className="block font-display text-lg italic">Ábreme… {carta.title.charAt(0).toLowerCase() + carta.title.slice(1)}</span>
           <span className={`text-xs ${carta.openedAt ? "text-tinta-suave" : "opacity-90"}`}>
             {abiertaEl ? `Abierta el ${abiertaEl}` : "Sin abrir"}
           </span>
@@ -34,7 +34,7 @@ export default function SobreAbreme({ carta, abiertaEl }: { carta: Letter; abier
 
       <dialog ref={dialogo} className="panel">
         <div className="flex h-full max-h-[100dvh] flex-col md:max-h-[92dvh]">
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b-2 border-vino-borde bg-marfil px-5 py-3">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-borde-suave bg-marfil px-5 py-3">
           <p className="min-w-0 font-bold text-vino">{carta.title}</p>
           <button type="button" aria-label="Cerrar" className="btn shrink-0 px-3" onClick={() => dialogo.current?.close()}><X className="size-4" aria-hidden /></button>
         </div>

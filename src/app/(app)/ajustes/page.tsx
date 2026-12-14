@@ -11,7 +11,7 @@ export const metadata = { title: "Ajustes · Luci & Rubén" };
 function Bloque({ titulo, Icon, children }: { titulo: string; Icon: typeof Heart; children: React.ReactNode }) {
   return (
     <section className="tarjeta">
-      <h2 className="titulo-seccion mb-4 border-b-2 border-borde-suave pb-3"><Icon className="size-5" aria-hidden /> {titulo}</h2>
+      <h2 className="titulo-seccion mb-4 border-b border-borde-suave pb-3"><Icon className="size-5" aria-hidden /> {titulo}</h2>
       {children}
     </section>
   );
@@ -51,7 +51,7 @@ export default async function AjustesPage() {
       <Bloque titulo="Cartas «ábreme cuando…»" Icon={MailOpen}>
         <div className="space-y-4">
           {cartas.map((c) => (
-            <div key={c.id} className="border-2 border-vino-borde bg-crema p-3">
+            <div key={c.id} className="caja p-3 sm:p-4">
               <form action={a.guardarCarta} className="space-y-2">
                 <input type="hidden" name="id" value={c.id} />
                 <input name="titulo" defaultValue={c.title} required maxLength={100} className="campo font-bold" aria-label="Título de la carta" />
@@ -82,7 +82,7 @@ export default async function AjustesPage() {
           <BotonEnviar>Agregar al frasco</BotonEnviar>
         </form>
         {razones.length === 0 ? <p className="vacio">El frasco está vacío.</p> : (
-          <ul className="max-h-80 divide-y divide-borde-suave overflow-y-auto border-2 border-vino-borde bg-marfil">
+          <ul className="caja max-h-80 divide-y divide-borde-suave overflow-y-auto">
             {razones.map((r) => (
               <li key={r.id} className="flex items-center justify-between gap-2 px-3 py-2 text-sm">
                 <span><span className="text-tinta-suave">…que </span>{r.content}</span>
@@ -97,7 +97,7 @@ export default async function AjustesPage() {
       <Bloque titulo="Cupones" Icon={Gift}>
         <ul className="mb-3 space-y-2">
           {cupones.map((c) => (
-            <li key={c.id} className="flex items-center justify-between gap-2 border-[1.5px] border-vino-borde bg-marfil px-3 py-2 text-sm">
+            <li key={c.id} className="caja flex items-center justify-between gap-2 px-4 py-1.5 text-sm">
               <span className={c.redeemedAt ? "text-tinta-suave line-through" : ""}>{c.title}</span>
               <span className="flex">
                 {c.redeemedAt && (

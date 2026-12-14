@@ -12,7 +12,7 @@ export default async function CartasPage() {
   return (
     <section className="tarjeta">
       <h2 className="titulo-seccion mb-1"><MailOpen className="size-5" aria-hidden /> Ábreme cuando…</h2>
-      <p className="mb-5 border-b-2 border-borde-suave pb-3.5 text-sm text-tinta-suave">Cartas para los momentos en que estamos lejos.</p>
+      <p className="mb-5 border-b border-borde-suave pb-3.5 text-sm text-tinta-suave">Cartas para los momentos en que estamos lejos.</p>
       {cartas.length === 0 ? (
         <p className="vacio">Aún no hay cartas.</p>
       ) : (
