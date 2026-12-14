@@ -120,17 +120,47 @@ body::after {
 /* Sobre de la carta */
 .sobre-solapa {
   clip-path: polygon(0 0, 100% 0, 50% 62%);
-  transform-origin: top;
-  transition: transform 0.6s ease;
+  transform-origin: top center;
+  transition: transform 0.6s cubic-bezier(0.4, 0.05, 0.2, 1);
+  backface-visibility: hidden;
 }
 .sobre-abierto .sobre-solapa {
-  transform: rotateX(180deg);
+  transform: rotateX(188deg);
+}
+.sobre-sello {
+  animation: sello-latido 0.55s ease-in-out both;
+  transform-origin: center;
+}
+@keyframes sello-latido {
+  0%, 100% { transform: scale(1); }
+  22% { transform: scale(1.14); }
+  42% { transform: scale(1); }
+  60% { transform: scale(1.08); }
 }
 .carta-aparece {
-  animation: aparecer 0.7s ease 0.35s both;
+  animation: carta-sube 0.75s cubic-bezier(0.16, 0.84, 0.28, 1) both;
 }
-@keyframes aparecer {
-  from { opacity: 0; transform: translateY(16px); }
+@keyframes carta-sube {
+  from { opacity: 0; transform: translateY(120px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.carta-guarda {
+  animation: carta-guarda 0.42s ease both;
+}
+@keyframes carta-guarda {
+  to { opacity: 0; transform: translateY(36px) scale(0.98); }
+}
+.sobre-se-va {
+  animation: sobre-se-va 0.5s ease both;
+}
+@keyframes sobre-se-va {
+  to { opacity: 0; transform: translateY(16px) scale(0.97); }
+}
+.sobre-entra {
+  animation: sobre-entra 0.4s ease both;
+}
+@keyframes sobre-entra {
+  from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
@@ -325,6 +355,14 @@ body::after {
   to { opacity: 1; transform: rotate(-1deg) scaleY(1) translateY(0); }
 }
 
+.login-ilustracion {
+  animation: login-aparece 0.6s ease both;
+}
+@keyframes login-aparece {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
 .panel {
   margin: auto;
   width: min(92vw, 900px);
@@ -367,9 +405,9 @@ body::after {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sobre-solapa, .carta-aparece { transition: none; animation: none; }
+  .sobre-solapa, .sobre-sello, .carta-aparece, .carta-guarda, .sobre-se-va, .sobre-entra { transition: none; animation: none; }
   body::before, body::after { animation: none; }
   .entrada-sitio > *, .inicio-entrada > *, .hero-polaroid { animation: none; }
   .disco-vinilo { animation: none; }
-  .frasco-corazon, .frasco-corazon svg, .nota { animation: none; transition: none; }
+  .frasco-corazon, .frasco-corazon svg, .nota, .login-ilustracion { animation: none; transition: none; }
 }
